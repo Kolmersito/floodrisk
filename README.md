@@ -33,7 +33,13 @@ Abre la dirección que indique Vite, normalmente http://localhost:5173.
 5. Cargar predicciones
 Git no incluye datasets, modelos entrenados ni bases SQLite. Elige una opción:
 
-Entrenar desde la web: abre Entrenamiento, sube el ZIP original del dataset (máximo 50 MB), espera a que termine y pulsa Usar estos resultados en el mapa. Mantén una sola instancia de la API abierta durante el proceso.
+Entrenar desde la web: abre Entrenamiento y sube uno de estos ZIP (máximo 50 MB):
+- El ZIP original del dataset ("Riesgo de inundaciones para seguros en USA"): la app limpia, une, construye variables, entrena, evalúa y genera las predicciones 2027.
+- El paquete exportado por Colab (floodrisk_modelo_v2.zip, con tabla_entrenamiento.csv): la app reentrena y evalúa los modelos con esa tabla y compara con Colab; las predicciones 2027 del mapa son las del paquete.
+Espera a que terminen los pasos, revisa métricas, matriz de confusión y curvas ROC y precisión-recall, y pulsa Usar estos resultados en el mapa (se respalda la base antes). Mantén una sola instancia de la API abierta durante el proceso. Los trabajos se guardan en storage/training/.
+
+Entrenar desde la terminal (mismo código):
+.\.venv\Scripts\python.exe -m ml.src.train --zip "C:\ruta\dataset-o-paquete.zip" --out ml\artifacts\entrenamiento
 
 Importar resultados existentes: desde la raíz, en otra terminal, sustituye las rutas de ejemplo:
 
@@ -43,7 +49,7 @@ Importar resultados existentes: desde la raíz, en otra terminal, sustituye las 
 
 El ZIP de resultados debe incluir predicciones.csv y metadatos.json. El ZIP original permite cargar el historial; puedes omitir --dataset-zip si solo necesitas predicciones. Actualiza la web al terminar. Los condados sin resultados mostrarán Sin predicción disponible.
 Versión móvil
-La web es adaptable: por debajo de 760 px cambia a una barra superior compacta, filtros plegables, mapa a ancho completo y una barra de navegación inferior fija (Resumen / Metodología). También incluye manifest para instalarla como aplicación desde el navegador del teléfono.
+La web es adaptable: por debajo de 760 px cambia a una barra superior compacta, filtros plegables, mapa a ancho completo y una barra de navegación inferior fija (Resumen / Entrenar / Metodología). También incluye manifest para instalarla como aplicación desde el navegador del teléfono.
 
 Para verla en el navegador del escritorio basta con activar el modo dispositivo de las DevTools. Para probarla en un teléfono de la misma red:
 

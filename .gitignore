@@ -19,3 +19,4 @@ ml/reports/*
 !**/.gitkeep
 !**/README.md
 .pytest_cache/
+storage/training/
