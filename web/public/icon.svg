@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="FloodRisk">
+  <rect width="512" height="512" rx="112" fill="#10283e" />
+  <g fill="none" stroke-linecap="round">
+    <path d="M104 196q38-42 76 0t76 0t76 0t76 0" stroke="#7fd0f0" stroke-width="28" />
+    <path d="M104 296q38-42 76 0t76 0t76 0t76 0" stroke="#32a6df" stroke-width="36" />
+    <path d="M104 392q38-42 76 0t76 0t76 0t76 0" stroke="#1686cc" stroke-width="28" />
+  </g>
+</svg>

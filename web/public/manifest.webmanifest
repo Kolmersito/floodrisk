@@ -1,0 +1,20 @@
+{
+  "name": "FloodRisk · Riesgo de inundaciones",
+  "short_name": "FloodRisk",
+  "description": "Estimación anual experimental de eventos relacionados con inundaciones por condado de Estados Unidos.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f4f7fb",
+  "theme_color": "#10283e",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

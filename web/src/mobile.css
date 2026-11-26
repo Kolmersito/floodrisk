@@ -1,0 +1,324 @@
+/* ============================================================
+   FloodRisk · versión móvil
+   Se importa después de styles.css. El escritorio no se altera:
+   todo va dentro de @media (max-width: 760px).
+   ============================================================ */
+
+/* Elementos exclusivos de móvil (ocultos en escritorio) */
+.mobile-tabbar,
+.filters-toggle { display: none; }
+
+@media (max-width: 760px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 76px;
+  }
+
+  body {
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .shell {
+    display: block;
+    min-height: 100dvh;
+  }
+
+  /* ---------- Barra superior compacta (sustituye la sidebar) ---------- */
+  aside {
+    width: auto;
+    position: sticky;
+    top: 0;
+    z-index: 1200;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    box-shadow: 0 2px 14px rgba(6, 20, 32, .3);
+  }
+
+  aside .brand {
+    font-size: 20px;
+    padding: 0;
+    line-height: 1.05;
+    letter-spacing: -.01em;
+  }
+
+  aside .brand small {
+    display: block;
+    font-size: 9px;
+    margin-top: 4px;
+    letter-spacing: .09em;
+    color: #9fc2dc;
+  }
+
+  aside nav,
+  aside .aside-foot { display: none; }
+
+  /* ---------- Contenido ---------- */
+  main {
+    padding: 18px 16px calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  main > header {
+    padding-bottom: 16px;
+    gap: 10px;
+  }
+
+  h1 {
+    font-size: 21px;
+    line-height: 1.25;
+    letter-spacing: -.01em;
+  }
+
+  header p { display: none; }
+
+  .badge {
+    align-self: flex-start;
+    font-size: 10px;
+    padding: 7px 11px;
+    border-radius: 999px;
+  }
+
+  /* ---------- Botón + panel de filtros ---------- */
+  .filters-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 52px;
+    margin: 14px 0 0;
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid #dae5ef;
+    border-radius: 12px;
+    color: #17324d;
+    text-align: left;
+    box-shadow: 0 1px 2px rgba(16, 40, 62, .06);
+  }
+
+  .filters-toggle-label {
+    font-size: 10px;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: #7b93aa;
+    flex-shrink: 0;
+  }
+
+  .filters-toggle-value {
+    margin-left: auto;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .filters-chevron {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    border-right: 2px solid #6d879e;
+    border-bottom: 2px solid #6d879e;
+    transform: rotate(45deg);
+    transition: transform .18s ease;
+  }
+
+  .filters-toggle[aria-expanded="true"] .filters-chevron {
+    transform: rotate(-135deg);
+  }
+
+  .filters {
+    display: none;
+    margin: 12px 0 16px;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .filters.open { display: flex; }
+
+  .filters label { min-width: 0; width: 100%; }
+
+  .filters .county-filter {
+    margin-left: 0;
+    min-width: 0;
+    flex-basis: auto;
+  }
+
+  select {
+    width: 100%;
+    min-height: 48px;
+    font-size: 16px; /* evita el zoom automático de iOS */
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  /* ---------- Métricas ---------- */
+  .metrics {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .metric {
+    min-height: 0;
+    padding: 16px 18px;
+    border-radius: 12px;
+    gap: 6px;
+  }
+
+  .metric > span { font-size: 12px; }
+  .metric strong { font-size: 22px; line-height: 1.2; }
+  .metric:first-child strong { font-size: 36px; }
+
+  .metric:first-child {
+    background: linear-gradient(135deg, #ffffff 0%, #eef7fd 100%);
+  }
+
+  /* ---------- Paneles ---------- */
+  .panel {
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+  }
+
+  h2 { font-size: 17px; }
+
+  p, li { font-size: 14px; }
+
+  ol { padding-left: 18px; }
+
+  footer {
+    font-size: 10px;
+    line-height: 1.6;
+    padding-bottom: 8px;
+  }
+
+  /* ---------- Mapa a sangre completa ---------- */
+  .geographic-panel {
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 16px;
+    border-radius: 0;
+    scroll-margin-top: 76px;
+    scroll-margin-bottom: 92px;
+  }
+
+  .geographic-panel .county-map {
+    height: clamp(320px, 56vh, 440px);
+    margin: 0 -16px;
+    width: calc(100% + 32px);
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+  }
+
+  .map-heading { gap: 4px; }
+  .map-heading .map-actions { gap: 6px; }
+
+  .map-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 4px;
+    padding-right: 16px;
+    margin-right: -16px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .map-actions::-webkit-scrollbar { display: none; }
+
+  .map-actions button {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+
+  /* Controles de Leaflet más grandes para el dedo */
+  .county-map .leaflet-touch .leaflet-bar a {
+    width: 40px;
+    height: 40px;
+    line-height: 40px;
+    font-size: 20px;
+  }
+
+  .map-legend {
+    gap: 10px 16px;
+    margin: 12px 0 10px;
+    font-size: 11px;
+  }
+
+  /* ---------- Gráfico de historial ---------- */
+  .chart {
+    gap: 10px;
+    min-height: 200px;
+    padding: 16px 4px 0;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .bar-column { scroll-snap-align: center; }
+  .bar-track { height: 130px; }
+
+  /* ---------- Listados y botones táctiles ---------- */
+  .county-list button {
+    min-height: 52px;
+    padding: 14px 16px;
+  }
+
+  button { -webkit-tap-highlight-color: transparent; }
+
+  /* ---------- Barra de navegación inferior ---------- */
+  .mobile-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1300;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 4px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: rgba(16, 40, 62, .97);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: 0 -8px 24px rgba(9, 24, 38, .3);
+  }
+
+  .mobile-tabbar button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    min-height: 48px;
+    padding: 4px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: #9fb9cd;
+    font-size: 11px;
+    letter-spacing: .01em;
+    transition: color .15s ease, background .15s ease;
+  }
+
+  .mobile-tabbar button.active {
+    color: #fff;
+    background: rgba(255, 255, 255, .12);
+  }
+
+  .mobile-tabbar svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+  }
+}
+
+/* Móviles en horizontal: mapa más bajo para poder desplazarse */
+@media (max-width: 900px) and (max-height: 520px) {
+  .geographic-panel .county-map { height: 300px; }
+}

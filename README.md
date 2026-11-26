@@ -42,7 +42,21 @@ Importar resultados existentes: desde la raíz, en otra terminal, sustituye las 
 
 
 El ZIP de resultados debe incluir predicciones.csv y metadatos.json. El ZIP original permite cargar el historial; puedes omitir --dataset-zip si solo necesitas predicciones. Actualiza la web al terminar. Los condados sin resultados mostrarán Sin predicción disponible.
+Versión móvil
+La web es adaptable: por debajo de 760 px cambia a una barra superior compacta, filtros plegables, mapa a ancho completo y una barra de navegación inferior fija (Resumen / Metodología). También incluye manifest para instalarla como aplicación desde el navegador del teléfono.
+
+Para verla en el navegador del escritorio basta con activar el modo dispositivo de las DevTools. Para probarla en un teléfono de la misma red:
+
+1. Sirve la web a la red local:
+   cd web
+   npm run dev:mobile
+2. Inicia la API escuchando en la red (desde la raíz del proyecto):
+   .\.venv\Scripts\python.exe -m uvicorn api.app.main:app --host 0.0.0.0
+3. En web/.env.local apunta la API a la IP del PC, por ejemplo VITE_API_URL=http://192.168.1.50:8000/api, y reinicia Vite.
+4. Averigua la IP con ipconfig y abre http://192.168.1.50:5173 en el teléfono.
+
+La API acepta peticiones desde localhost y desde rangos privados (192.168.x.x, 10.x.x.x y 172.16–31.x.x) en el puerto 517x.
+
 Volver a abrir el proyecto
 Solo necesitas iniciar la API (último comando del paso 2) y ejecutar npm run dev dentro de web. La base se guarda en storage/floodrisk.db por defecto.
-
 Si cambias el puerto de la API, ajusta VITE_API_URL en web/.env.local y reinicia Vite. En Linux/macOS usa python3 para crear el entorno, .venv/bin/python en lugar de .\.venv\Scripts\python.exe y cp .env.example .env.local para copiar la configuración.

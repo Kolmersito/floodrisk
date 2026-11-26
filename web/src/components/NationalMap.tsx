@@ -77,7 +77,6 @@ export function NationalMap({ selectedState, onSelect }: {selectedState: string;
     {error && <p role="alert">{error}</p>}
     <div ref={element} className="county-map national-map" aria-label="Mapa de Estados Unidos dividido por estados" />
     <div className="map-legend"><span><i style={{background:'#9dc9df'}} />Estado · Haz clic para explorar</span><span><i style={{background:'#3c98bd'}} />Estado seleccionado en los filtros</span></div>
-    <small>Alaska y Hawaii aparecen reubicados como recuadros cartográficos, a distinta escala. También se incluye Washington D. C. Puedes usar el filtro de estado para áreas pequeñas.</small>
     <small className="map-source">Límites oficiales: U.S. Census Bureau, 2025. Los colores de esta vista no representan probabilidades estatales.</small>
   </section>;
 }
