@@ -7,11 +7,11 @@ import type { MapCollection, MapProperties } from '../services/api';
 import { NationalMap } from './NationalMap';
 
 export function probabilityColor(p: number | null): string {
-  if (p === null) return '#d8e1e8';
-  if (p < 0.25) return '#d2eaf8';
-  if (p < 0.5) return '#80bfdc';
-  if (p < 0.75) return '#318ebd';
-  return '#075782';
+  if (p === null) return '#d4d4d8';
+  if (p < 0.25) return '#dccbf7';
+  if (p < 0.5) return '#a882e6';
+  if (p < 0.75) return '#7444c9';
+  return '#3b1578';
 }
 
 export function CountyMap(props: {
@@ -22,7 +22,7 @@ export function CountyMap(props: {
   useEffect(() => {
     if (previousState.current !== props.state) { setNational(false); previousState.current = props.state; }
   },[props.state]);
-  if (national) return <NationalMap selectedState={props.state} onSelect={code => { props.onStateSelect(code); setNational(false); }} />;
+  if (national) return <NationalMap selectedState={props.state} year={props.year} onSelect={code => { props.onStateSelect(code); setNational(false); }} />;
   return <CountyDetailMap {...props} onBackToCountry={() => setNational(true)} />;
 }
 
@@ -69,7 +69,7 @@ function CountyDetailMap({ state, year, fips, onSelect, onBackToCountry }: {
         weight: feature?.properties.county_fips === fips ? 3 : 0.8 }),
       onEachFeature: (feature, polygon) => {
         const p = feature.properties as MapProperties;
-        const text = `${p.name} · FIPS ${p.county_fips} · ${p.probability === null ? 'Sin predicción disponible' : `${(100*p.probability).toFixed(1)} %${p.is_demo ? ' (demo)' : ' experimental'}`}`;
+        const text = `${p.name} · FIPS ${p.county_fips} · ${p.probability === null ? 'Sin predicción: sin registros NOAA en el año base' : `${(100*p.probability).toFixed(1)} %${p.is_demo ? ' (demo)' : ' experimental'}`}`;
         const tooltip = document.createElement('span');
         tooltip.textContent = text;
         polygon.bindTooltip(tooltip, { sticky: true });
@@ -112,12 +112,12 @@ function CountyDetailMap({ state, year, fips, onSelect, onBackToCountry }: {
     {error && <p role="alert">{error}</p>}
     <div ref={container} className="county-map" aria-label={`Mapa interactivo de condados de ${state}`} />
     <div className="map-legend" aria-label="Leyenda de probabilidad experimental">
-      {[[null,'Sin predicción'],[0.1,'0–<25 %'],[0.3,'25–<50 %'],[0.6,'50–<75 %'],[0.9,'75–100 %']].map(([p,label]) => <span key={String(label)}><i style={{background:probabilityColor(p as number | null)}} />{label}</span>)}
+      {[[null,'Sin predicción (sin registros NOAA en el año base)'],[0.1,'0–<25 %'],[0.3,'25–<50 %'],[0.6,'50–<75 %'],[0.9,'75–100 %']].map(([p,label]) => <span key={String(label)}><i style={{background:probabilityColor(p as number | null)}} />{label}</span>)}
       <span><i className="selected-swatch" />Selección</span>
     </div>
-    {data && <small>Versión activa: {data.metadata.active_version ?? '—'}. {data.metadata.n_with_prediction} de {data.features.length} áreas del mapa tienen resultado. Los colores son intervalos visuales, no categorías oficiales de riesgo.</small>}
+    {data && <small>{data.metadata.n_with_prediction} de {data.features.length} áreas con resultado. Los colores no son categorías oficiales de riesgo.</small>}
     {data && !hasPolygon && <p className="map-warning">El código seleccionado no tiene límites coincidentes en el catálogo de 2025. Su resultado no se asigna a otra área.</p>}
     {!!data?.metadata.prediction_codes_without_geometry.length && <p className="map-warning">{data.metadata.prediction_codes_without_geometry.length} códigos con resultado en este estado no tienen polígono coincidente. Pueden consultarse por código, sin ubicarlos artificialmente.</p>}
-    <small className="map-source"><a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" target="_blank" rel="noreferrer">U.S. Census Bureau · Límites generalizados 2025, escala 1:5,000,000</a>. Sin mapas base externos. Los equivalentes de condado están incluidos.</small>
+    <small className="map-source"><a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" target="_blank" rel="noreferrer">Límites: U.S. Census Bureau 2025</a></small>
   </section>;
 }

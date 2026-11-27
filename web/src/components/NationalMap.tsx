@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import type { FeatureCollection, Geometry, Position } from 'geojson';
 import { getStates } from '../services/api';
+import { probabilityColor } from './CountyMap';
 
-export interface StateProperties { state_code: string; name: string }
+export interface StateProperties { state_code: string; name: string; probability_mean?: number | null; n_with_prediction?: number }
 export type StateCollection = FeatureCollection<Geometry, StateProperties>;
 
 // Insets cartográficos explícitos: los datos originales no se modifican.
@@ -18,7 +19,9 @@ function insetCoordinates(value: unknown, code: string): unknown {
   return value.map(item => insetCoordinates(item,code));
 }
 
-export function NationalMap({ selectedState, onSelect }: {selectedState: string; onSelect: (state: string) => void}) {
+const pct = new Intl.NumberFormat('es',{style:'percent',maximumFractionDigits:0});
+
+export function NationalMap({ selectedState, year, onSelect }: {selectedState: string; year?: number; onSelect: (state: string) => void}) {
   const element = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const group = useRef<L.GeoJSON | null>(null);
@@ -27,9 +30,9 @@ export function NationalMap({ selectedState, onSelect }: {selectedState: string;
   const [error,setError] = useState('');
   useEffect(() => {
     let active = true;
-    getStates().then(result => { if (active) setData(result); }).catch(() => { if (active) setError('No se pudieron cargar los límites estatales. Comprueba la API.'); });
+    getStates(year).then(result => { if (active) setData(result); }).catch(() => { if (active) setError('No se pudieron cargar los límites estatales. Comprueba la API.'); });
     return () => { active = false; };
-  }, []);
+  }, [year]);
   useEffect(() => {
     if (!element.current) return;
     const instance = L.map(element.current,{scrollWheelZoom:false}).setView([38,-97],3);
@@ -51,11 +54,14 @@ export function NationalMap({ selectedState, onSelect }: {selectedState: string;
         feature.geometry.coordinates = insetCoordinates(feature.geometry.coordinates,feature.properties.state_code) as typeof feature.geometry.coordinates;
     }
     const layer = L.geoJSON(display,{
-      style: feature => ({fillColor:feature?.properties.state_code === selectedState ? '#3c98bd' : '#9dc9df',
-        fillOpacity:0.95,color:'#ffffff',weight:1.3}),
+      style: feature => {
+        const selected = feature?.properties.state_code === selectedState;
+        return {fillColor:probabilityColor(feature?.properties.probability_mean ?? null),fillOpacity:0.92,
+          color:selected ? '#e68100' : '#ffffff',weight:selected ? 3 : 1.2};
+      },
       onEachFeature: (feature,polygon) => {
         const props = feature.properties as StateProperties;
-        const text = `${props.name} · ${props.state_code} · Ver condados`;
+        const text = `${props.name} · ${props.state_code} · ${props.probability_mean == null ? 'sin predicción' : `promedio de condados ${pct.format(props.probability_mean)} (${props.n_with_prediction} condados)`} · Ver condados`;
         const tooltip = document.createElement('span'); tooltip.textContent = text;
         polygon.bindTooltip(tooltip,{sticky:true});
         polygon.on('click',() => select.current(props.state_code));
@@ -75,8 +81,12 @@ export function NationalMap({ selectedState, onSelect }: {selectedState: string;
     <div className="map-heading"><div><h2>Estados Unidos · Explora por estado</h2><p>Haz clic en un estado para ver sus condados y las predicciones.</p></div><span className="badge">PAÍS → ESTADO → CONDADO</span></div>
     {!data && !error && <p role="status">Cargando estados…</p>}
     {error && <p role="alert">{error}</p>}
+    {data && year && !data.features.some(f => 'probability_mean' in f.properties) && <p className="notice" role="note">La API en ejecución es anterior a este cambio y no envía los porcentajes por estado. Reiníciala (Ctrl+C y vuelve a lanzar uvicorn) y recarga la página.</p>}
     <div ref={element} className="county-map national-map" aria-label="Mapa de Estados Unidos dividido por estados" />
-    <div className="map-legend"><span><i style={{background:'#9dc9df'}} />Estado · Haz clic para explorar</span><span><i style={{background:'#3c98bd'}} />Estado seleccionado en los filtros</span></div>
-    <small className="map-source">Límites oficiales: U.S. Census Bureau, 2025. Los colores de esta vista no representan probabilidades estatales.</small>
+    <div className="map-legend" aria-label="Leyenda: promedio de probabilidad de los condados">
+      {[[null,'Sin predicción en sus condados'],[0.1,'0–<25 %'],[0.3,'25–<50 %'],[0.6,'50–<75 %'],[0.9,'75–100 %']].map(([p,label]) => <span key={String(label)}><i style={{background:probabilityColor(p as number | null)}} />{label}</span>)}
+      <span><i className="selected-swatch" />Estado seleccionado</span>
+    </div>
+    <small className="map-source">Color = promedio simple de la probabilidad de los condados de cada estado{year ? ` para ${year}` : ''}. Es un resumen para orientarse: el modelo estima por condado, no por estado. Límites: U.S. Census Bureau, 2025.</small>
   </section>;
 }

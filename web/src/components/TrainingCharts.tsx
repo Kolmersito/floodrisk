@@ -1,7 +1,7 @@
 import type { Evaluation } from '../services/training';
 
 export const MODEL_COLORS: Record<string, string> = {
-  logistica: '#147dcc', arboles_potenciados: '#d9822b', referencia_constante: '#8a9bb0'
+  logistica: '#6d28d9', arboles_potenciados: '#d9822b', referencia_constante: '#8a9bb0'
 };
 const W = 360, H = 300, P = { l: 46, r: 14, t: 14, b: 42 };
 const sx = (v: number) => P.l + v * (W - P.l - P.r);
@@ -25,7 +25,7 @@ export function CurveChart({ title, xLabel, yLabel, series, reference, reference
         <text x={sx(t)} y={H - P.b + 16} textAnchor="middle">{t}</text>
       </g>)}
       {reference && <path d={path(reference)} className="reference" />}
-      {series.map(s => <path key={s.key} d={path(s.points)} fill="none" stroke={MODEL_COLORS[s.key] || '#17324d'}
+      {series.map(s => <path key={s.key} d={path(s.points)} fill="none" stroke={MODEL_COLORS[s.key] || '#2b2240'}
         strokeWidth={2.2} strokeDasharray={s.dashed ? '5 4' : undefined} />)}
       <text x={(sx(0) + sx(1)) / 2} y={H - 6} textAnchor="middle" className="axis-label">{xLabel}</text>
       <text transform={`translate(12 ${(sy(0) + sy(1)) / 2}) rotate(-90)`} textAnchor="middle" className="axis-label">{yLabel}</text>

@@ -1,0 +1,73 @@
+/* ============================================================
+   FloodRisk · barras del historial clicables + detalle por año
+   Funciona con mouse y con toque (sin depender de hover).
+   ============================================================ */
+
+/* Cada barra es un botón: área táctil completa de la columna */
+.history-chart .bar-button {
+  background: none; border: 0; font: inherit; color: inherit; padding: 4px 2px 0;
+  border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s;
+}
+.history-chart .bar-button .bar { transition: filter .15s, transform .15s; transform-origin: bottom; }
+.history-chart .bar-button .bar:not(.bar-gap) { min-height: 3px; }
+@media (hover: hover) {
+  .history-chart .bar-button:hover { background: #f3eefc; }
+  .history-chart .bar-button:hover .bar { filter: brightness(1.12); }
+}
+.history-chart .bar-button:focus-visible { outline: 3px solid #8b5cf6; outline-offset: 2px; }
+.history-chart .bar-button.selected { background: #ede5fb; box-shadow: inset 0 0 0 2px #8b5cf6; }
+.history-chart .bar-button.selected > span,
+.history-chart .bar-button.selected small { color: #2a1650; font-weight: 600; }
+
+.tap-hint { font-size: 13px; color: #6b6385; margin: 10px 0 0; }
+
+/* Panel de detalle, debajo del gráfico y a todo el ancho */
+.year-detail {
+  margin: 16px 0 8px; padding: 20px; border-radius: 12px; background: #faf8fd;
+  border: 1px solid #e7e1f2; border-left: 4px solid #6d28d9; scroll-margin: 90px;
+}
+.year-detail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.year-detail h3 { font-size: 18px; font-weight: 600; margin: 0; color: #2a1650; }
+.partial-tag-inline { font-style: normal; font-size: 12px; font-weight: 500; color: #0e7a57; background: #dff5ec; padding: 2px 8px; border-radius: 99px; margin-left: 10px; vertical-align: middle; }
+.close-detail {
+  flex: none; width: 44px; height: 44px; margin: -10px -10px 0 0; border: 0; border-radius: 50%;
+  background: none; color: #6b6385; font-size: 26px; line-height: 1;
+}
+.close-detail:hover { background: #ede5fb; color: #2a1650; }
+.year-detail .lead { font-size: 15px; color: #2b2240; margin-bottom: 14px; }
+.year-detail .lead strong { color: #6d28d9; }
+.year-detail p { margin-bottom: 10px; }
+
+.detail-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 4px 0 14px; }
+.detail-stats div { background: white; border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; }
+.detail-stats span { font-size: 12px; color: #6b6385; }
+.detail-stats strong { font-size: 18px; font-weight: 600; color: #2a1650; overflow-wrap: anywhere; }
+
+.detail-block { margin-top: 16px; }
+.detail-block h4 { font-size: 15px; font-weight: 600; margin: 0 0 8px; color: #2a1650; }
+.fema-list, .episode-list, .event-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.fema-list li, .episode-list > li { margin: 0; background: white; border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; line-height: 1.45; font-size: 14px; }
+.fema-list strong { color: #932d2d; letter-spacing: .01em; }
+.fema-list span { color: #554d6e; font-size: 13px; }
+.episode-head { display: flex; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; }
+.episode-head strong { color: #2b2240; }
+.episode-head span { color: #6b6385; font-size: 13px; }
+.episode-facts { font-size: 13px; color: #554d6e; margin: 0 !important; }
+.episode details { margin-top: 4px; }
+.episode summary { font-size: 13px; min-height: 32px; display: flex; align-items: center; }
+.event-list { margin-top: 8px; }
+.event-list li { margin: 0; display: grid; gap: 4px; padding: 8px 0; border-top: 1px solid #ece6f5; font-size: 13px; line-height: 1.5; }
+.event-meta { font-weight: 500; color: #2b2240; }
+.narrative { color: #554d6e; font-size: 13px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+p.narrative { background: #f6f3fb; padding: 10px 12px; border-radius: 8px; margin: 6px 0 4px; }
+.small-note { font-size: 13px; color: #6b6385; }
+.detail-source { font-size: 12px; color: #8a83a0; margin: 14px 0 0 !important; }
+
+@media (max-width: 760px) {
+  .history-chart .bar-button { min-width: 44px !important; padding-top: 6px; }
+  .year-detail { padding: 16px 14px; margin-left: -4px; margin-right: -4px; }
+  .year-detail h3 { font-size: 17px; }
+  .detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .detail-stats strong { font-size: 16px; }
+}

@@ -1,0 +1,29 @@
+{
+  "source": "U.S. Census Bureau Cartographic Boundary Files",
+  "retrieved_at": "2026-11-26T20:11:52.187092+00:00",
+  "sources": [
+    {
+      "url": "https://www2.census.gov/geo/tiger/GENZ2020/shp/cb_2020_us_county_5m.zip",
+      "year": 2020,
+      "sha256": "187e7118304428e5450083beb375e67c2c516c58a01ce52db95aaf24f18df3ba"
+    },
+    {
+      "url": "https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_county_5m.zip",
+      "year": 2025,
+      "sha256": "faec522080681e79be5be435c981009a77891206ff8a7f1d142f3bf5da9ebd74"
+    },
+    {
+      "url": "https://www2.census.gov/geo/tiger/GENZ2025/shp/cb_2025_us_state_5m.zip",
+      "year": 2025,
+      "sha256": "8a45692bc532dbd38938a1924f445850cef2682ea67d750d7fd2f19cfe836903"
+    }
+  ],
+  "geometry_year": 2025,
+  "scale": "1:5,000,000",
+  "scope": "50 states and DC",
+  "geometry_count": 3144,
+  "catalog_count": 3152,
+  "prediction_fips_without_geometry": [],
+  "prediction_fips_without_name": [],
+  "note": "2020 supplements historical names only. No remapping or redistribution of probabilities."
+}

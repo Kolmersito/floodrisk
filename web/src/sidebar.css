@@ -1,0 +1,121 @@
+/* ============================================================
+   FloodRisk · sidebar colapsable (escritorio) y menú lateral (móvil)
+   Se importa después de styles.css y mobile.css.
+   ============================================================ */
+
+aside {
+  background: linear-gradient(180deg, #2a1650 0%, #22113f 100%);
+}
+
+.aside-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brand-mini { display: none; font-size: 20px; font-weight: 600; letter-spacing: .02em; }
+.brand small { color: #c4b5fd; }
+
+.sidebar-toggle,
+.menu-toggle {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .06);
+  color: #ece6f8;
+  transition: background .15s ease;
+}
+.sidebar-toggle:hover,
+.menu-toggle:hover { background: rgba(255, 255, 255, .14); }
+.sidebar-toggle svg,
+.menu-toggle svg { width: 20px; height: 20px; display: block; transition: transform .2s ease; }
+.menu-toggle { display: none; }
+
+aside nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  transition: background .15s ease, color .15s ease;
+}
+aside nav button svg { width: 20px; height: 20px; flex-shrink: 0; display: block; }
+aside nav button.active { background: #4c2f8a; color: #fff; box-shadow: inset 3px 0 0 #c4b5fd; }
+aside nav button:hover:not(.active) { background: rgba(255, 255, 255, .08); }
+aside button:focus-visible { outline-color: #c4b5fd; }
+
+.drawer-backdrop { display: none; }
+
+/* ---------- Escritorio: barra lateral fija que se contrae a iconos ---------- */
+@media (min-width: 761px) {
+  aside {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    transition: width .22s ease, padding .22s ease;
+  }
+  .brand { padding-left: 8px; padding-right: 0; min-width: 0; }
+
+  .sidebar-collapsed aside { width: 76px; padding-left: 14px; padding-right: 14px; }
+  .sidebar-collapsed .aside-top { flex-direction: column; gap: 18px; }
+  .sidebar-collapsed .brand { padding: 0; }
+  .sidebar-collapsed .brand-full { display: none; }
+  .sidebar-collapsed .brand-mini { display: block; }
+  .sidebar-collapsed .sidebar-toggle svg { transform: scaleX(-1); }
+  .sidebar-collapsed aside nav { margin-top: 32px; }
+  .sidebar-collapsed aside nav button { justify-content: center; padding: 12px 0; }
+  .sidebar-collapsed .nav-label,
+  .sidebar-collapsed .aside-foot { display: none; }
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  .shell:not(.sidebar-collapsed) aside { width: 210px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  aside, .sidebar-toggle svg { transition: none !important; }
+  .drawer-open aside nav { animation: none !important; }
+}
+
+/* ---------- Móvil: botón de menú que abre un panel lateral ---------- */
+@media (max-width: 760px) {
+  .sidebar-toggle { display: none; }
+  .menu-toggle { display: inline-grid; width: 44px; height: 44px; }
+  aside { flex: none; }
+  .aside-top { width: 100%; }
+  .brand-full { display: block; }
+
+  .drawer-open aside { z-index: 1400; }
+  .drawer-open aside nav {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    position: fixed;
+    top: calc(68px + env(safe-area-inset-top, 0px));
+    left: 0;
+    bottom: 0;
+    width: min(300px, 84vw);
+    margin: 0;
+    padding: 18px 14px calc(18px + env(safe-area-inset-bottom, 0px));
+    background: #22113f;
+    border-top: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: 12px 0 32px rgba(22, 10, 42, .35);
+    overflow-y: auto;
+    animation: drawer-in .2s ease;
+  }
+  .drawer-open aside nav button { min-height: 52px; padding: 12px 14px; font-size: 15px; }
+
+  .drawer-open .drawer-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1350;
+    border: 0;
+    padding: 0;
+    background: rgba(22, 10, 42, .45);
+    cursor: default;
+  }
+}
+
+@keyframes drawer-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }

@@ -20,3 +20,9 @@ ml/reports/*
 !**/README.md
 .pytest_cache/
 storage/training/
+
+# Datos que necesita la versión publicada (host): se suben al repositorio
+!storage/floodrisk.db
+!storage/historial_detalle.db
+!data/geographic/
+!data/geographic/*

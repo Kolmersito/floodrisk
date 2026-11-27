@@ -1,0 +1,9 @@
+# Blueprint de Render: New > Blueprint > elegir este repositorio.
+services:
+  - type: web
+    name: floodrisk
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true

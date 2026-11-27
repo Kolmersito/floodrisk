@@ -1,0 +1,41 @@
+/* Tamaños mínimos legibles: texto secundario a 14px (13px en gráficos y tablas densas). */
+small, label, details, .metric > span, .check, .file-input input, .data-table, .confusion figcaption, .curve-chart figcaption { font-size: 14px; }
+footer, .badge, .training code, .map-legend, .map-actions button, .legend li, .coef-row, .log, .log li, .confusion th { font-size: 13px; }
+.bar-column small, .confusion td small { font-size: 12px; }
+.metric small { line-height: 1.5; }
+
+/* Aviso único bajo las tarjetas del Resumen */
+.notice { margin: -6px 0 22px; padding: 10px 14px; border-left: 4px solid #8b5cf6; background: #f1ebfb; border-radius: 8px; color: #4c1d95; font-size: 15px; }
+
+/* Bloque plegable "Más detalles" */
+.more-details { margin-top: 0; }
+.more-details summary { font-size: 16px; font-weight: 500; color: #4c1d95; padding: 2px 0; }
+.more-details[open] summary { margin-bottom: 14px; }
+.more-details dl { display: grid; grid-template-columns: minmax(150px, 200px) 1fr; gap: 10px 20px; margin: 0 0 14px; }
+.more-details dt { font-weight: 500; color: #2b2240; font-size: 14px; }
+.more-details dd { margin: 0; color: #554d6e; font-size: 14px; line-height: 1.6; }
+.more-details p { margin: 0; }
+.link-button { background: none; border: 0; padding: 0; color: #6d28d9; text-decoration: underline; font-size: inherit; }
+
+@media (max-width: 760px) {
+  .notice { margin: -4px 0 16px; font-size: 14px; }
+  .more-details dl { grid-template-columns: 1fr; gap: 4px; }
+  .more-details dd { margin-bottom: 10px; }
+}
+
+/* Historial completo 2005+: fuente, años parciales y huecos sin dato */
+.chart .bar-column .bar.src-dataset, .history-legend .swatch.src-dataset { background: #6d28d9; }
+.chart .bar-column .bar.src-noaa_oficial, .history-legend .swatch.src-noaa_oficial { background: #13966c; }
+.chart .bar-column .bar.src-cuarentena { background: #d4d4d8; }
+.chart .bar-column .bar.bar-partial, .history-legend .swatch.bar-partial { background: repeating-linear-gradient(135deg, #13966c 0 5px, #a7e3cc 5px 10px); }
+.chart .bar-column .bar.bar-gap, .history-legend .swatch.bar-gap { background: none; border: 1px dashed #b9b0cc; height: 12px; border-radius: 3px; }
+.bar-column.partial > span { color: #0e7a57; }
+.partial-tag { display: block; font-style: normal; font-size: 11px; color: #0e7a57; }
+.history-legend { list-style: none; padding: 0; margin: 12px 0 4px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.history-legend li { margin: 0; font-size: 13px; line-height: 1.4; display: flex; align-items: center; gap: 8px; color: #554d6e; }
+.history-legend .swatch { width: 16px; height: 12px; border-radius: 3px; flex: none; display: inline-block; }
+.history-source { font-size: 13px; margin: 6px 0 0; }
+.history-table .data-table { min-width: 420px; }
+.history-chart { padding-bottom: 20px; }
+.history-chart .bar-column small { position: relative; }
+.history-chart .partial-tag { position: absolute; left: 50%; transform: translateX(-50%); top: 100%; white-space: nowrap; }

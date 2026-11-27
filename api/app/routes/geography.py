@@ -8,11 +8,29 @@ router = APIRouter()
 
 
 @router.get('/states')
-def national_map():
+def national_map(target_year: int | None = Query(default=None,ge=2000,le=2100)):
     path = ROOT/'data/geographic/states_2025.geojson'
     if not path.exists():
         raise HTTPException(503,'Límites estatales no preparados. Ejecuta api.scripts.prepare_geography.')
-    return json.loads(path.read_text(encoding='utf-8'))
+    data = json.loads(path.read_text(encoding='utf-8'))
+    if target_year is None:
+        return data
+    # Resumen estatal = promedio simple de las probabilidades de sus condados (solo para colorear el mapa;
+    # el modelo no estima probabilidades estatales).
+    version, rows = version_predictions(target_year)
+    states = {r['county_fips']:r['state_code'] for r in fetch_all('SELECT county_fips,state_code FROM counties')}
+    by_state = {}
+    for r in rows:
+        code = states.get(r['county_fips'])
+        if code:
+            by_state.setdefault(code,[]).append(json.loads(r['payload'])['probability'])
+    for feature in data['features']:
+        values = by_state.get(feature['properties']['state_code'],[])
+        feature['properties'] = {**feature['properties'],
+            'probability_mean': round(sum(values)/len(values),4) if values else None,
+            'n_with_prediction': len(values)}
+    data['metadata'] = {**data.get('metadata',{}),'target_year':target_year,'active_version':version}
+    return data
 
 
 @lru_cache(maxsize=1)

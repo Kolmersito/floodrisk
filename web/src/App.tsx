@@ -5,11 +5,14 @@ import { CountyMap } from './components/CountyMap';
 import { Methodology } from './pages/Methodology';
 import { Training } from './pages/Training';
 import { getCatalog, getResult, usesMocks } from './services/api';
-import type { County, HistoryEntry, Prediction } from './types';
+import type { County, HistoryPoint, OfficialSource, Prediction } from './types';
 
 const ICONS = {
   resumen: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" /></svg>,
   entrenamiento: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M4 19.5h16" /><path d="M6.5 16V11M11 16V7M15.5 16v-6M20 16V4.5" /></svg>,
+  panel: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><path d="M9.5 4.5v15" /><path d="M15.5 10l-2 2 2 2" /></svg>,
+  menu: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" /></svg>,
+  close: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>,
   metodologia: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 3.5h8l3.5 3.5v13.5H6.5z" /><path d="M14.5 3.5V7H18" /><path d="M9 12h6M9 15.5h6" /></svg>
 };
 
@@ -26,11 +29,23 @@ export default function App() {
   const [fips, setFips] = useState('');
   const [year, setYear] = useState(2027);
   const [prediction, setPrediction] = useState<Prediction>();
-  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [history, setHistory] = useState<HistoryPoint[]>([]);
+  const [official, setOfficial] = useState<OfficialSource | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [catalogVersion, setCatalogVersion] = useState(0);
+  const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem('floodrisk.sidebar') === 'collapsed'; } catch { return false; } });
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const toggleCollapsed = () => setCollapsed(value => { const next = !value; try { localStorage.setItem('floodrisk.sidebar', next ? 'collapsed' : 'expanded'); } catch { /* sin almacenamiento */ } return next; });
+  const goTo = (key: string) => { setPage(key); setDrawerOpen(false); setFiltersOpen(false); };
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setDrawerOpen(false); };
+    const onResize = () => { if (window.innerWidth > 760) setDrawerOpen(false); };
+    window.addEventListener('keydown', onKey); window.addEventListener('resize', onResize);
+    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('resize', onResize); };
+  }, [drawerOpen]);
   useEffect(() => { window.scrollTo(0, 0); }, [page]);
   useEffect(() => {
     let active = true;
@@ -41,8 +56,8 @@ export default function App() {
   useEffect(() => {
     if (!fips) return;
     let active = true;
-    setLoading(true); setError(''); setPrediction(undefined); setHistory([]);
-    getResult(fips, year).then(r => { if (active) { setPrediction(r.prediction); setHistory(r.history); } })
+    setLoading(true); setError(''); setPrediction(undefined); setHistory([]); setOfficial(null);
+    getResult(fips, year).then(r => { if (active) { setPrediction(r.prediction); setHistory(r.history); setOfficial(r.official); } })
       .catch(e => { if (active) setError(e instanceof Error ? e.message : 'No se pudieron cargar los resultados.'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -51,7 +66,8 @@ export default function App() {
   const state = county?.state_code || '';
   const probability = prediction ? new Intl.NumberFormat('es', { style: 'percent', maximumFractionDigits: 0 }).format(prediction.probability) : '—';
   const isDemo = usesMocks || prediction?.is_demo || history.some(h => h.is_demo);
-  return <div className="shell"><aside><div className="brand">FloodRisk<small>ANÁLISIS DE INUNDACIONES</small></div><nav aria-label="Navegación principal">{NAV.map(item => <button key={item.key} aria-current={page === item.key ? 'page' : undefined} className={page === item.key ? 'active' : ''} onClick={() => setPage(item.key)}>{item.key}</button>)}</nav><small className="aside-foot">PROTOTIPO ACADÉMICO<br />Resultados experimentales</small></aside>
+  return <div className={`shell${collapsed ? ' sidebar-collapsed' : ''}${drawerOpen ? ' drawer-open' : ''}`}><aside id="sidebar"><div className="aside-top"><div className="brand"><span className="brand-full">FloodRisk<small>ANÁLISIS DE INUNDACIONES</small></span><span className="brand-mini" aria-hidden="true">FR</span></div><button type="button" className="sidebar-toggle" aria-controls="sidebar-nav" aria-expanded={!collapsed} aria-label={collapsed ? 'Expandir menú' : 'Contraer menú'} title={collapsed ? 'Expandir menú' : 'Contraer menú'} onClick={toggleCollapsed}>{ICONS.panel}</button><button type="button" className="menu-toggle" aria-controls="sidebar-nav" aria-expanded={drawerOpen} aria-label={drawerOpen ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setDrawerOpen(open => !open)}>{drawerOpen ? ICONS.close : ICONS.menu}</button></div><nav id="sidebar-nav" aria-label="Navegación principal">{NAV.map(item => <button key={item.key} type="button" title={collapsed ? item.key : undefined} aria-current={page === item.key ? 'page' : undefined} className={page === item.key ? 'active' : ''} onClick={() => goTo(item.key)}>{item.icon}<span className="nav-label">{item.key}</span></button>)}</nav><small className="aside-foot">PROTOTIPO ACADÉMICO<br />Resultados experimentales</small></aside>
+    {drawerOpen && <button type="button" className="drawer-backdrop" aria-label="Cerrar menú" tabIndex={-1} onClick={() => setDrawerOpen(false)} />}
     <main><header><div><h1>Estimación de eventos relacionados con inundaciones</h1><p>Consulta la estimación anual y los antecedentes de un condado</p></div><span className="badge">{isDemo ? 'DATOS ILUSTRATIVOS' : prediction ? 'MODELO EXPERIMENTAL' : 'SIN RESULTADO CARGADO'}</span></header>
     {page === 'Entrenamiento' ? <Training onActivated={() => setCatalogVersion(v => v + 1)} /> : page === 'Metodología' ? <Methodology /> : <>
       <button type="button" className="filters-toggle" aria-expanded={filtersOpen} aria-controls="county-filters" onClick={() => setFiltersOpen(open => !open)}><span className="filters-toggle-label">Filtros</span><span className="filters-toggle-value">{year} · {county ? `${county.name}, ${county.state_code}` : 'Sin selección'}</span><span className="filters-chevron" aria-hidden="true" /></button>
@@ -61,14 +77,20 @@ export default function App() {
       {county && county.name_verified === false && !usesMocks && <div className="panel map-warning" role="status">Este código no coincide con los catálogos de condados de 2020/2025. Su predicción se conserva para revisión, pero no representa una ubicación validada.</div>}
       {state && <CountyMap key={catalogVersion} state={state} year={year} fips={fips} onSelect={setFips} onStateSelect={code => { const match = counties.find(c => c.state_code === code && c.geometry_available); if (match) setFips(match.county_fips); }} />}
       {prediction && county && <>
-        {!prediction.is_demo && <section className="panel"><p>Estimación experimental de eventos relacionados con inundaciones · Datos hasta {prediction.data_cutoff.slice(0, 4)}.</p><small>Incluye inundaciones, lluvia fuerte, huracanes y marejadas. Cobertura limitada a registros NOAA disponibles; no es un pronóstico meteorológico. Desfase: {prediction.horizon_years ?? '—'} años.</small></section>}
-        {page === 'Resumen general' && <><div className="metrics"><MetricCard label="Probabilidad anual experimental" value={probability} note={prediction.is_demo ? 'Valor ficticio · demostración' : `Modelo ${prediction.model_version}`} /><MetricCard label="Condado seleccionado" value={`${county.name}, ${county.state_code}`} note={`FIPS ${county.county_fips}`} /><MetricCard label="Periodo de la estimación" value={`Ene–dic ${year}`} note="Al menos un evento relacionado reportado" /></div>
-        <section className="panel"><h2>Sobre la estimación</h2>{prediction.factors.length ? <><p>{prediction.is_demo ? 'Ejemplos ficticios de factores.' : 'Factores asociados, no causas.'}</p><ol>{prediction.factors.map(factor => <li key={factor}>{factor}</li>)}</ol></> : <p>Este archivo no incluye explicaciones individuales. No se atribuyen factores ni causas a este resultado.</p>}<small>Versión: {prediction.model_version}<br />Generado: {new Date(prediction.generated_at).toLocaleString('es')}<br />{prediction.input_snapshot_at && `Instantánea de fuentes: ${new Date(prediction.input_snapshot_at).toLocaleDateString('es')}`}</small></section></>}
-        <section className="panel"><h2>Historial de eventos relacionados · {county.name}</h2><p>{history.some(h => h.is_demo) ? 'Valores ficticios para desarrollar la interfaz.' : 'Conteos NOAA por año. Los años ausentes no equivalen a cero eventos.'}</p><HistoryChart entries={history} /></section>
-        <footer>Corte de datos: {prediction.data_cutoff} · Año objetivo: {year} · Versión: {prediction.model_version}{isDemo && ' · Demostración, sin modelo entrenado'}</footer>
+        {page === 'Resumen general' && <><div className="metrics"><MetricCard label="Probabilidad de al menos un evento" value={probability} note={prediction.is_demo ? 'Valor ficticio · demostración' : undefined} /><MetricCard label="Condado seleccionado" value={`${county.name}, ${county.state_code}`} /><MetricCard label="Periodo de la estimación" value={`Ene–dic ${year}`} /></div>
+        <p className="notice" role="note">{prediction.is_demo ? 'Datos de demostración, sin modelo entrenado.' : 'Estimación experimental: no es un pronóstico meteorológico.'}</p>
+        {prediction.factors.length > 0 && <section className="panel"><h2>Sobre la estimación</h2><p>{prediction.is_demo ? 'Ejemplos ficticios de factores.' : 'Factores asociados, no causas.'}</p><ol>{prediction.factors.map(factor => <li key={factor}>{factor}</li>)}</ol></section>}</>}
+        <section className="panel"><h2>Historial de eventos relacionados · {county.name}</h2><p>{history.some(h => h.is_demo) ? 'Valores ficticios para desarrollar la interfaz.' : `Eventos NOAA relacionados con inundaciones por año, ${history[0]?.year ?? ''}–${history[history.length - 1]?.year ?? ''}. Toca una barra para ver qué pasó ese año.`}</p>{!prediction.is_demo && !official && <p className="notice" role="note">Para completar los años que faltan y {new Date().getFullYear()} (parcial) con NOAA y FEMA, ejecuta una vez <code>python -m api.scripts.fetch_official_history</code> y recarga la página.</p>}<HistoryChart key={fips} entries={history} official={official} fips={prediction.is_demo ? undefined : fips} targetYear={year} countyName={county.name} /></section>
+        <details className="panel more-details"><summary>Más detalles de la estimación</summary><dl>
+          <dt>Qué cuenta como evento</dt><dd>Al menos un evento NOAA relacionado con inundaciones en el año: inundaciones, lluvia fuerte, huracanes y marejadas. Es una etiqueta amplia, no solo inundaciones.</dd>
+          <dt>Datos</dt><dd>Hasta {prediction.data_cutoff.slice(0, 4)} (corte {prediction.data_cutoff}), con un desfase de {prediction.horizon_years ?? '—'} años respecto al año estimado. Cobertura limitada a los registros NOAA disponibles.</dd>
+          <dt>Modelo</dt><dd>Versión {prediction.model_version} · generado el {new Date(prediction.generated_at).toLocaleString('es')}{prediction.input_snapshot_at && ` · instantánea de fuentes del ${new Date(prediction.input_snapshot_at).toLocaleDateString('es')}`}{isDemo && ' · demostración, sin modelo entrenado'}</dd>
+          {!prediction.factors.length && <><dt>Explicación</dt><dd>Este archivo no incluye explicaciones individuales; no se atribuyen factores ni causas a este resultado.</dd></>}
+          <dt>Condado</dt><dd>{county.name}, {county.state} · FIPS {county.county_fips}</dd>
+        </dl><p>Cómo se entrena y evalúa: <button type="button" className="link-button" onClick={() => goTo('Metodología')}>ver Metodología</button>.</p></details>
       </>}
     </>}
     </main>
-    <nav className="mobile-tabbar" aria-label="Navegación móvil">{NAV.map(item => <button key={item.key} type="button" aria-current={page === item.key ? 'page' : undefined} className={page === item.key ? 'active' : ''} onClick={() => { setPage(item.key); setFiltersOpen(false); }}>{item.icon}<span>{item.short}</span></button>)}</nav>
+    <nav className="mobile-tabbar" aria-label="Navegación móvil">{NAV.map(item => <button key={item.key} type="button" aria-current={page === item.key ? 'page' : undefined} className={page === item.key ? 'active' : ''} onClick={() => goTo(item.key)}>{item.icon}<span>{item.short}</span></button>)}</nav>
     </div>;
 }
