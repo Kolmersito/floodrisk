@@ -1,7 +1,7 @@
 import type { Evaluation } from '../services/training';
 
 export const MODEL_COLORS: Record<string, string> = {
-  logistica: '#6d28d9', arboles_potenciados: '#d9822b', referencia_constante: '#8a9bb0'
+  logistica: '#7c3aed', arboles_potenciados: '#d9822b', referencia_constante: '#8a9bb0'
 };
 const W = 360, H = 300, P = { l: 46, r: 14, t: 14, b: 42 };
 const sx = (v: number) => P.l + v * (W - P.l - P.r);

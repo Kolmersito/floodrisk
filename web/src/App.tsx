@@ -13,6 +13,8 @@ const ICONS = {
   panel: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><path d="M9.5 4.5v15" /><path d="M15.5 10l-2 2 2 2" /></svg>,
   menu: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" /></svg>,
   close: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>,
+  sun: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg>,
+  moon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>,
   metodologia: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 3.5h8l3.5 3.5v13.5H6.5z" /><path d="M14.5 3.5V7H18" /><path d="M9 12h6M9 15.5h6" /></svg>
 };
 
@@ -37,6 +39,19 @@ export default function App() {
   const [catalogVersion, setCatalogVersion] = useState(0);
   const [collapsed, setCollapsed] = useState(() => { try { return localStorage.getItem('floodrisk.sidebar') === 'collapsed'; } catch { return false; } });
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#140a28' : '#2a1650');
+  }, [theme]);
+  const toggleTheme = () => {
+    const root = document.documentElement;
+    root.classList.add('theme-switching');
+    window.setTimeout(() => root.classList.remove('theme-switching'), 300);
+    setTheme(value => { const next = value === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('floodrisk.theme', next); } catch { /* sin almacenamiento */ } return next; });
+  };
+  const themeLabel = theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
   const toggleCollapsed = () => setCollapsed(value => { const next = !value; try { localStorage.setItem('floodrisk.sidebar', next ? 'collapsed' : 'expanded'); } catch { /* sin almacenamiento */ } return next; });
   const goTo = (key: string) => { setPage(key); setDrawerOpen(false); setFiltersOpen(false); };
   useEffect(() => {
@@ -66,7 +81,7 @@ export default function App() {
   const state = county?.state_code || '';
   const probability = prediction ? new Intl.NumberFormat('es', { style: 'percent', maximumFractionDigits: 0 }).format(prediction.probability) : '—';
   const isDemo = usesMocks || prediction?.is_demo || history.some(h => h.is_demo);
-  return <div className={`shell${collapsed ? ' sidebar-collapsed' : ''}${drawerOpen ? ' drawer-open' : ''}`}><aside id="sidebar"><div className="aside-top"><div className="brand"><span className="brand-full">FloodRisk<small>ANÁLISIS DE INUNDACIONES</small></span><span className="brand-mini" aria-hidden="true">FR</span></div><button type="button" className="sidebar-toggle" aria-controls="sidebar-nav" aria-expanded={!collapsed} aria-label={collapsed ? 'Expandir menú' : 'Contraer menú'} title={collapsed ? 'Expandir menú' : 'Contraer menú'} onClick={toggleCollapsed}>{ICONS.panel}</button><button type="button" className="menu-toggle" aria-controls="sidebar-nav" aria-expanded={drawerOpen} aria-label={drawerOpen ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setDrawerOpen(open => !open)}>{drawerOpen ? ICONS.close : ICONS.menu}</button></div><nav id="sidebar-nav" aria-label="Navegación principal">{NAV.map(item => <button key={item.key} type="button" title={collapsed ? item.key : undefined} aria-current={page === item.key ? 'page' : undefined} className={page === item.key ? 'active' : ''} onClick={() => goTo(item.key)}>{item.icon}<span className="nav-label">{item.key}</span></button>)}</nav><small className="aside-foot">PROTOTIPO ACADÉMICO<br />Resultados experimentales</small></aside>
+  return <div className={`shell${collapsed ? ' sidebar-collapsed' : ''}${drawerOpen ? ' drawer-open' : ''}`}><aside id="sidebar"><div className="aside-top"><div className="brand"><span className="brand-full">FloodRisk<small>ANÁLISIS DE INUNDACIONES</small></span><span className="brand-mini" aria-hidden="true">FR</span></div><button type="button" className="sidebar-toggle" aria-controls="sidebar-nav" aria-expanded={!collapsed} aria-label={collapsed ? 'Expandir menú' : 'Contraer menú'} title={collapsed ? 'Expandir menú' : 'Contraer menú'} onClick={toggleCollapsed}>{ICONS.panel}</button><button type="button" className="theme-toggle theme-toggle-top" aria-label={themeLabel} title={themeLabel} aria-pressed={theme === 'dark'} onClick={toggleTheme}>{theme === 'dark' ? ICONS.sun : ICONS.moon}</button><button type="button" className="menu-toggle" aria-controls="sidebar-nav" aria-expanded={drawerOpen} aria-label={drawerOpen ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setDrawerOpen(open => !open)}>{drawerOpen ? ICONS.close : ICONS.menu}</button></div><nav id="sidebar-nav" aria-label="Navegación principal">{NAV.map(item => <button key={item.key} type="button" title={collapsed ? item.key : undefined} aria-current={page === item.key ? 'page' : undefined} className={page === item.key ? 'active' : ''} onClick={() => goTo(item.key)}>{item.icon}<span className="nav-label">{item.key}</span></button>)}</nav><button type="button" className="theme-toggle theme-toggle-nav" aria-label={themeLabel} title={collapsed ? themeLabel : undefined} aria-pressed={theme === 'dark'} onClick={toggleTheme}>{theme === 'dark' ? ICONS.sun : ICONS.moon}<span className="nav-label">{theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}</span></button><small className="aside-foot">PROTOTIPO ACADÉMICO<br />Resultados experimentales</small></aside>
     {drawerOpen && <button type="button" className="drawer-backdrop" aria-label="Cerrar menú" tabIndex={-1} onClick={() => setDrawerOpen(false)} />}
     <main><header><div><h1>Estimación de eventos relacionados con inundaciones</h1><p>Consulta la estimación anual y los antecedentes de un condado</p></div><span className="badge">{isDemo ? 'DATOS ILUSTRATIVOS' : prediction ? 'MODELO EXPERIMENTAL' : 'SIN RESULTADO CARGADO'}</span></header>
     {page === 'Entrenamiento' ? <Training onActivated={() => setCatalogVersion(v => v + 1)} /> : page === 'Metodología' ? <Methodology /> : <>
