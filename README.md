@@ -257,42 +257,6 @@ Si tienes un ZIP con `predicciones.csv` y `metadatos.json` (por ejemplo el expor
 
 `--dataset-zip` (el ZIP original) solo sirve para cargar el historial por condado; puedes quitarlo si solo quieres predicciones. Recarga la web al terminar.
 
-### Completar el historial 2005 hasta hoy con fuentes oficiales
-
-La gráfica "Historial de eventos relacionados" muestra cada año desde **2005**. Los años que trae el dataset del modelo salen en morado. Para los que faltan (por ejemplo 2021 a 2025 en algunos condados, y el año en curso) ejecuta este comando **una vez** con la API instalada; necesita internet y tarda varios minutos (descarga unos 25 archivos de NOAA de 5 a 60 MB cada uno, que quedan guardados en `data/raw/oficial/`):
-
-```powershell
-# Windows (PowerShell)
-.\.venv\Scripts\python.exe -m api.scripts.fetch_official_history
-```
-
-```bash
-# macOS / Linux
-.venv/bin/python -m api.scripts.fetch_official_history
-```
-
-Qué hace:
-
-- **NOAA NCEI Storm Events** (ncei.noaa.gov): cuenta por condado y año los eventos relacionados con inundaciones. El FIPS se arma igual que en el proyecto (estado de 2 dígitos + `CZ_FIPS` de 3, solo eventos de tipo condado). La definición de "evento relacionado" se elige sola comparando varias candidatas con los conteos que ya trae el dataset y quedándose con la que más coincide; el comando imprime esa comparación.
-- **OpenFEMA Disaster Declarations Summaries**: número de declaraciones de desastre por inundación, huracán, tormenta, etc. por condado y año. Con `--nfip` agrega también las reclamaciones del seguro NFIP (tarda mucho más: más de un millón de filas).
-- Guarda el resultado en SQLite como **versión aparte** (tablas `official_history` y `official_history_versions`). **No cambia** las predicciones 2027, la tabla `history` del entrenamiento ni las métricas del modelo: esos datos solo se muestran.
-- Los años del dataset tienen prioridad; la consulta oficial solo rellena los que faltan (en verde). El año en curso sale rayado y marcado **parcial**, con la fecha hasta la que NOAA tiene datos. Si NOAA publicó el archivo completo de un año y el condado no tiene ningún evento, ese año sale como **0** (NOAA no reportó eventos). Solo queda **s/d** un año sin archivo NOAA consultado.
-
-Opciones: `--desde 2005 --hasta 2026`, `--sin-fema`, `--nfip`, `--definicion amplia` (fijarla en vez de calibrar) y `--no-activar`. Vuelve a ejecutarlo cuando quieras actualizar el año en curso; NOAA publica cada mes con unos meses de retraso. Recarga la web al terminar.
-
-### Detalle al tocar cada año del historial
-
-Cada barra del historial se puede tocar (o clicar) y abre debajo qué pasó ese año en el condado: eventos de NOAA con fecha, daños, muertes y la narración original, la tormenta con nombre si la hubo (por ejemplo, huracán Harvey en Harris 2017), las declaratorias de desastre de FEMA con su nombre y, si se descargaron, las reclamaciones al seguro NFIP. En años sin inundaciones dice qué otros eventos de clima registró NOAA o que no registró ninguno.
-
-Ese detalle vive en `storage/historial_detalle.db` (unos 30 MB, comprimido y aparte de la base principal). Se genera con:
-
-```powershell
-# Windows (PowerShell). NOAA sale de data/raw/oficial/ sin internet; FEMA sí necesita internet.
-.\.venv\Scripts\python.exe -m api.scripts.build_history_details
-```
-
-Opciones: `--sin-internet` (solo NOAA), `--solo-fema` (actualizar solo las declaratorias) y `--nfip` (añade reclamaciones NFIP; tarda bastante). Una vez generado, la web funciona **sin internet**: todo se lee de los archivos de `storage/`. Para subir la app a un host, copia `storage/floodrisk.db` y `storage/historial_detalle.db` (ambos están en `.gitignore`, así que no se suben con git por sí solos).
-
 ---
 
 ## 7. Dataset crudo vs. paquete del modelo
