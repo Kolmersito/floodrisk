@@ -1,0 +1,33 @@
+/* ============================================================
+   FloodRisk · bloque "Qué hacer según tu riesgo"
+   ============================================================ */
+.risk-actions { --risk: #a882e6; border-left: 5px solid var(--risk); }
+.risk-actions.risk-bajo { --risk: #b9a3e8; }
+.risk-actions.risk-moderado { --risk: #a882e6; }
+.risk-actions.risk-alto { --risk: #7444c9; }
+.risk-actions.risk-muy-alto { --risk: #4c1d95; }
+.risk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-bottom: 8px; }
+.risk-head h2 { margin: 0; }
+.risk-pill { display: inline-block; padding: 4px 12px; border-radius: 99px; background: var(--risk); color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.risk-actions.risk-bajo .risk-pill { color: #2e1065; }
+.risk-meaning { margin: 0 0 6px; }
+.risk-caveat { margin: 0 0 14px; font-size: 13px; color: #6b6385; }
+.risk-list { margin: 0 0 12px; padding-left: 22px; display: grid; gap: 10px; }
+.risk-list li { margin: 0; line-height: 1.5; }
+.risk-list li span { display: block; }
+.risk-list a { font-size: 12px; color: #6d28d9; text-underline-offset: 3px; word-break: break-word; }
+.risk-foot { margin: 0; font-size: 13px; color: #6b6385; }
+
+[data-theme="dark"] .risk-actions.risk-bajo { --risk: #8f7ad0; }
+[data-theme="dark"] .risk-actions.risk-moderado { --risk: #a68bf0; }
+[data-theme="dark"] .risk-actions.risk-alto { --risk: #8b5cf6; }
+[data-theme="dark"] .risk-actions.risk-muy-alto { --risk: #c4b5fd; }
+[data-theme="dark"] .risk-actions.risk-bajo .risk-pill { color: #fff; }
+[data-theme="dark"] .risk-actions.risk-muy-alto .risk-pill { color: #2e1065; }
+[data-theme="dark"] .risk-caveat, [data-theme="dark"] .risk-foot { color: var(--muted); }
+[data-theme="dark"] .risk-list a { color: var(--accent); }
+
+@media (max-width: 760px) {
+  .risk-pill { white-space: normal; }
+  .risk-list { padding-left: 18px; }
+}

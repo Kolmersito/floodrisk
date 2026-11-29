@@ -7,5 +7,6 @@ import './sidebar.css';
 import './history-detail.css';
 import './readability.css';
 import './learn.css';
+import './risk-actions.css';
 import './theme.css';
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { MetricCard } from './components/MetricCard';
 import { HistoryChart } from './components/HistoryChart';
 import { CountyMap } from './components/CountyMap';
+import { RiskActions } from './components/RiskActions';
 import { Methodology } from './pages/Methodology';
 import { Training } from './pages/Training';
 import { Learn } from './pages/Learn';
@@ -97,6 +98,7 @@ export default function App() {
       {prediction && county && <>
         {page === 'Resumen general' && <><div className="metrics"><MetricCard label="Probabilidad de al menos un evento" value={probability} note={prediction.is_demo ? 'Valor ficticio · demostración' : undefined} /><MetricCard label="Condado seleccionado" value={`${county.name}, ${county.state_code}`} /><MetricCard label="Periodo de la estimación" value={`Ene–dic ${year}`} /></div>
         <p className="notice" role="note">{prediction.is_demo ? 'Datos de demostración, sin modelo entrenado.' : 'Estimación experimental: no es un pronóstico meteorológico.'}</p>
+        <RiskActions probability={prediction.probability} probabilityText={probability} year={year} isDemo={prediction.is_demo} />
         {prediction.factors.length > 0 && <section className="panel"><h2>Sobre la estimación</h2><p>{prediction.is_demo ? 'Ejemplos ficticios de factores.' : 'Factores asociados, no causas.'}</p><ol>{prediction.factors.map(factor => <li key={factor}>{factor}</li>)}</ol></section>}</>}
         <section className="panel"><h2>Historial de eventos relacionados · {county.name}</h2><p>{history.some(h => h.is_demo) ? 'Valores ficticios para desarrollar la interfaz.' : `Eventos NOAA relacionados con inundaciones por año, ${history[0]?.year ?? ''}–${history[history.length - 1]?.year ?? ''}. Toca una barra para ver qué pasó ese año.`}</p>{!prediction.is_demo && !official && <p className="notice" role="note">Para completar los años que faltan y {new Date().getFullYear()} (parcial) con NOAA y FEMA, ejecuta una vez <code>python -m api.scripts.fetch_official_history</code> y recarga la página.</p>}<HistoryChart key={fips} entries={history} official={official} fips={prediction.is_demo ? undefined : fips} targetYear={year} countyName={county.name} /></section>
         <details className="panel more-details"><summary>Más detalles de la estimación</summary><dl>
