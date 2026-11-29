@@ -4,6 +4,7 @@ import { HistoryChart } from './components/HistoryChart';
 import { CountyMap } from './components/CountyMap';
 import { Methodology } from './pages/Methodology';
 import { Training } from './pages/Training';
+import { Learn } from './pages/Learn';
 import { getCatalog, getResult, usesMocks } from './services/api';
 import type { County, HistoryPoint, OfficialSource, Prediction } from './types';
 
@@ -15,12 +16,14 @@ const ICONS = {
   close: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>,
   sun: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg>,
   moon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" /></svg>,
+  aprende: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5c-3.3 0-6 2.5-6 5.7 0 2.1 1.1 3.5 2.3 4.6.8.7 1.2 1.5 1.2 2.4v.8h5v-.8c0-.9.4-1.7 1.2-2.4 1.2-1.1 2.3-2.5 2.3-4.6 0-3.2-2.7-5.7-6-5.7z" /><path d="M9.8 20.5h4.4" /></svg>,
   metodologia: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M6.5 3.5h8l3.5 3.5v13.5H6.5z" /><path d="M14.5 3.5V7H18" /><path d="M9 12h6M9 15.5h6" /></svg>
 };
 
 const NAV = [
   { key: 'Resumen general', short: 'Resumen', icon: ICONS.resumen },
   { key: 'Entrenamiento', short: 'Entrenar', icon: ICONS.entrenamiento },
+  { key: 'Aprende', short: 'Aprende', icon: ICONS.aprende },
   { key: 'Metodología', short: 'Metodología', icon: ICONS.metodologia }
 ];
 
@@ -84,7 +87,7 @@ export default function App() {
   return <div className={`shell${collapsed ? ' sidebar-collapsed' : ''}${drawerOpen ? ' drawer-open' : ''}`}><aside id="sidebar"><div className="aside-top"><div className="brand"><span className="brand-full">FloodRisk<small>ANÁLISIS DE INUNDACIONES</small></span><span className="brand-mini" aria-hidden="true">FR</span></div><button type="button" className="sidebar-toggle" aria-controls="sidebar-nav" aria-expanded={!collapsed} aria-label={collapsed ? 'Expandir menú' : 'Contraer menú'} title={collapsed ? 'Expandir menú' : 'Contraer menú'} onClick={toggleCollapsed}>{ICONS.panel}</button><button type="button" className="theme-toggle theme-toggle-top" aria-label={themeLabel} title={themeLabel} aria-pressed={theme === 'dark'} onClick={toggleTheme}>{theme === 'dark' ? ICONS.sun : ICONS.moon}</button><button type="button" className="menu-toggle" aria-controls="sidebar-nav" aria-expanded={drawerOpen} aria-label={drawerOpen ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setDrawerOpen(open => !open)}>{drawerOpen ? ICONS.close : ICONS.menu}</button></div><nav id="sidebar-nav" aria-label="Navegación principal">{NAV.map(item => <button key={item.key} type="button" title={collapsed ? item.key : undefined} aria-current={page === item.key ? 'page' : undefined} className={page === item.key ? 'active' : ''} onClick={() => goTo(item.key)}>{item.icon}<span className="nav-label">{item.key}</span></button>)}</nav><button type="button" className="theme-toggle theme-toggle-nav" aria-label={themeLabel} title={collapsed ? themeLabel : undefined} aria-pressed={theme === 'dark'} onClick={toggleTheme}>{theme === 'dark' ? ICONS.sun : ICONS.moon}<span className="nav-label">{theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}</span></button><small className="aside-foot">PROTOTIPO ACADÉMICO<br />Resultados experimentales</small></aside>
     {drawerOpen && <button type="button" className="drawer-backdrop" aria-label="Cerrar menú" tabIndex={-1} onClick={() => setDrawerOpen(false)} />}
     <main><header><div><h1>Estimación de eventos relacionados con inundaciones</h1><p>Consulta la estimación anual y los antecedentes de un condado</p></div><span className="badge">{isDemo ? 'DATOS ILUSTRATIVOS' : prediction ? 'MODELO EXPERIMENTAL' : 'SIN RESULTADO CARGADO'}</span></header>
-    {page === 'Entrenamiento' ? <Training onActivated={() => setCatalogVersion(v => v + 1)} /> : page === 'Metodología' ? <Methodology /> : <>
+    {page === 'Entrenamiento' ? <Training onActivated={() => setCatalogVersion(v => v + 1)} /> : page === 'Metodología' ? <Methodology /> : page === 'Aprende' ? <Learn /> : <>
       <button type="button" className="filters-toggle" aria-expanded={filtersOpen} aria-controls="county-filters" onClick={() => setFiltersOpen(open => !open)}><span className="filters-toggle-label">Filtros</span><span className="filters-toggle-value">{year} · {county ? `${county.name}, ${county.state_code}` : 'Sin selección'}</span><span className="filters-chevron" aria-hidden="true" /></button>
       <div id="county-filters" className={`filters${filtersOpen ? ' open' : ''}`}><label>Año objetivo<select value={year} disabled={!years.length} onChange={e => { setYear(Number(e.target.value)); setFiltersOpen(false); }}>{years.map(y => <option key={y}>{y}</option>)}</select></label><label>Estado<select value={state} disabled={!counties.length} onChange={e => setFips(counties.find(c => c.state_code === e.target.value)!.county_fips)}>{[...new Map(counties.map(c => [c.state_code, c.state])).entries()].map(([code, name]) => <option key={code} value={code}>{name}</option>)}</select></label><label className="county-filter">Condado<select value={fips} disabled={!counties.length} onChange={e => { setFips(e.target.value); setFiltersOpen(false); }}>{counties.filter(c => c.state_code === state).map(c => <option key={c.county_fips} value={c.county_fips}>{c.name} · FIPS {c.county_fips}</option>)}</select></label></div>
       {error && <div className="panel error" role="alert">{error}</div>}
