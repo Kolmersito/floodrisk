@@ -47,7 +47,7 @@ export default function App() {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#140a28' : '#2a1650');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#140a28' : '#ffffff');
   }, [theme]);
   const toggleTheme = () => {
     const root = document.documentElement;
