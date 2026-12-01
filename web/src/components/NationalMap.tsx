@@ -3,8 +3,9 @@ import L from 'leaflet';
 import type { FeatureCollection, Geometry, Position } from 'geojson';
 import { getStates } from '../services/api';
 import { probabilityColor } from './CountyMap';
+import { HatchDefs, hatchBackground, hatchFill } from './ReferenceHatch';
 
-export interface StateProperties { state_code: string; name: string; probability_mean?: number | null; n_with_prediction?: number }
+export interface StateProperties { state_code: string; name: string; probability_mean?: number | null; n_with_prediction?: number; n_with_reference?: number; estimate_type?: 'modelo' | 'referencia_historica' | null }
 export type StateCollection = FeatureCollection<Geometry, StateProperties>;
 
 // Insets cartográficos explícitos: los datos originales no se modifican.
@@ -73,12 +74,14 @@ export function NationalMap({ selectedState, year, onSelect }: {selectedState: s
       },
       onEachFeature: (feature,polygon) => {
         const props = feature.properties as StateProperties;
-        const text = `${props.name} · ${props.state_code} · ${props.probability_mean == null ? 'sin predicción' : `promedio de condados ${pct.format(props.probability_mean)} (${props.n_with_prediction} condados)`} · Ver condados`;
+        const isReference = props.estimate_type === 'referencia_historica' && props.probability_mean != null;
+        const text = `${props.name} · ${props.state_code} · ${props.probability_mean == null ? 'sin datos suficientes' : isReference ? `referencia histórica NOAA ${pct.format(props.probability_mean)} (${props.n_with_reference} condados, no es el modelo)` : `promedio de condados ${pct.format(props.probability_mean)} (${props.n_with_prediction} condados${props.n_with_reference ? ` + ${props.n_with_reference} con referencia histórica` : ''})`} · Ver condados`;
         const tooltip = document.createElement('span'); tooltip.textContent = text;
         polygon.bindTooltip(tooltip,{sticky:true});
         polygon.on('click',() => select.current(props.state_code));
         polygon.on('add',() => {
           const node = (polygon as L.Path).getElement(); if (!node) return;
+          if (isReference) (node as SVGElement).style.fill = hatchFill(props.probability_mean as number);
           node.setAttribute('role','button'); node.setAttribute('tabindex','0'); node.setAttribute('aria-label',text);
           node.addEventListener('keydown',event => {
             if (['Enter',' '].includes((event as KeyboardEvent).key)) { event.preventDefault(); select.current(props.state_code); }
@@ -96,9 +99,12 @@ export function NationalMap({ selectedState, year, onSelect }: {selectedState: s
     {data && year && !data.features.some(f => 'probability_mean' in f.properties) && <p className="notice" role="note">La API en ejecución es anterior a este cambio y no envía los porcentajes por estado. Reiníciala (Ctrl+C y vuelve a lanzar uvicorn) y recarga la página.</p>}
     <div ref={element} className="county-map national-map" aria-label="Mapa de Estados Unidos dividido por estados" />
     <div className="map-legend" aria-label="Leyenda: promedio de probabilidad de los condados">
-      {[[null,'Sin predicción en sus condados'],[0.1,'0–<25 %'],[0.3,'25–<50 %'],[0.6,'50–<75 %'],[0.9,'75–100 %']].map(([p,label]) => <span key={String(label)}><i style={{background:probabilityColor(p as number | null)}} />{label}</span>)}
+      {[[0.1,'0–<25 %'],[0.3,'25–<50 %'],[0.6,'50–<75 %'],[0.9,'75–100 %']].map(([p,label]) => <span key={String(label)}><i style={{background:probabilityColor(p as number | null)}} />{label}</span>)}
+      <span><i style={{background:hatchBackground(0.6)}} />Rayado: solo referencia histórica NOAA</span>
+      <span><i style={{background:probabilityColor(null)}} />Sin datos suficientes</span>
       <span><i className="selected-swatch" />Estado seleccionado</span>
     </div>
-    <small className="map-source">Color = promedio simple de la probabilidad de los condados de cada estado{year ? ` para ${year}` : ''}. Es un resumen para orientarse: el modelo estima por condado, no por estado. Límites: U.S. Census Bureau, 2025.</small>
+    <HatchDefs />
+    <small className="map-source">Color = promedio simple de la probabilidad de los condados de cada estado{year ? ` para ${year}` : ''}. Es un resumen para orientarse: el modelo estima por condado, no por estado. Alaska y Connecticut no estaban en el dataset de entrenamiento y se muestran con la referencia histórica de NOAA. Límites: U.S. Census Bureau, 2025.</small>
   </section>;
 }

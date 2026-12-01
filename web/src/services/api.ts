@@ -10,9 +10,10 @@ export async function getStates(year?: number): Promise<StateCollection> {
 export interface MapProperties {
   county_fips: string; name: string; state_code: string; probability: number | null;
   is_demo: boolean | null; model_version: string | null;
+  estimate_type?: 'modelo' | 'referencia_historica' | null;
 }
 export type MapCollection = FeatureCollection<Geometry, MapProperties> & {
-  metadata: { n_with_prediction: number; prediction_codes_without_geometry: string[]; geometry_year: number; active_version?: string }
+  metadata: { n_with_prediction: number; n_with_reference?: number; prediction_codes_without_geometry: string[]; geometry_year: number; active_version?: string }
 };
 export async function getMap(state: string, year: number): Promise<MapCollection> {
   const data = await request<MapCollection>(`/map/${state}?target_year=${year}`);

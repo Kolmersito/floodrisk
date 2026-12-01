@@ -23,4 +23,13 @@ CREATE TABLE IF NOT EXISTS history (
  is_demo INTEGER NOT NULL,
  PRIMARY KEY (county_fips, year)
 );
+-- Referencia histórica NOAA para condados sin predicción del modelo (api/app/gap_fill.py).
+CREATE TABLE IF NOT EXISTS historical_reference (
+ county_fips TEXT NOT NULL, target_year INTEGER NOT NULL, method_version TEXT NOT NULL,
+ payload TEXT NOT NULL,
+ PRIMARY KEY (county_fips, target_year, method_version)
+);
+CREATE TABLE IF NOT EXISTS historical_reference_versions (
+ method_version TEXT PRIMARY KEY, created_at TEXT NOT NULL, payload TEXT NOT NULL
+);
 """

@@ -25,6 +25,10 @@ class Prediction(BaseModel):
     horizon_years: int | None = Field(default=None, ge=1)
     input_snapshot_at: datetime | None = None
     limitations: list[str] = Field(default_factory=list)
+    # "modelo" = modelo entrenado; "referencia_historica" = frecuencia NOAA para condados que el
+    # dataset de entrenamiento no incluía (api/app/gap_fill.py). La web las muestra distinto.
+    estimate_type: str = "modelo"
+    reference: dict | None = None
 
     @model_validator(mode="after")
     def check_temporal_cutoff(self):

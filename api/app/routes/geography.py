@@ -4,7 +4,7 @@ from functools import lru_cache
 from fastapi import APIRouter, HTTPException, Path, Query, Request
 from fastapi.responses import Response
 from ..database import ROOT, fetch_all
-from ..versions import active_version, version_predictions
+from ..versions import active_version, reference_estimates, version_predictions
 
 router = APIRouter()
 
@@ -43,17 +43,28 @@ def _states_body(target_year, version) -> tuple[bytes, bytes]:
     # el modelo no estima probabilidades estatales).
     _, rows = version_predictions(target_year)
     states = {r['county_fips']:r['state_code'] for r in fetch_all('SELECT county_fips,state_code FROM counties')}
-    by_state = {}
+    by_state, by_state_ref = {}, {}
     for r in rows:
         code = states.get(r['county_fips'])
         if code:
             by_state.setdefault(code,[]).append(json.loads(r['payload'])['probability'])
+    model_fips = {r['county_fips'] for r in rows}
+    for r in reference_estimates(target_year):
+        code = states.get(r['county_fips'])
+        if code and r['county_fips'] not in model_fips:
+            by_state_ref.setdefault(code,[]).append(json.loads(r['payload'])['probability'])
     features = []
     for feature in data['features']:
-        values = by_state.get(feature['properties']['state_code'],[])
+        code = feature['properties']['state_code']
+        values = by_state.get(code,[])
+        refs = by_state_ref.get(code,[])
+        # Si el estado no tiene ningún condado con modelo (Alaska, Connecticut), se colorea con la
+        # referencia histórica y se marca como tal; nunca se mezclan ambas en un mismo promedio.
+        shown = values or refs
         features.append({**feature,'properties':{**feature['properties'],
-            'probability_mean': round(sum(values)/len(values),4) if values else None,
-            'n_with_prediction': len(values)}})
+            'probability_mean': round(sum(shown)/len(shown),4) if shown else None,
+            'estimate_type': 'modelo' if values else ('referencia_historica' if refs else None),
+            'n_with_prediction': len(values), 'n_with_reference': len(refs)}})
     return _json({**data,'features':features,
                   'metadata':{**data.get('metadata',{}),'target_year':target_year,'active_version':version}})
 
@@ -80,20 +91,24 @@ def _state_map_body(state_code, target_year, version) -> tuple[bytes, bytes]:
         raise HTTPException(404,'No hay límites para ese estado')
     _, rows = version_predictions(target_year)
     predictions = {r['county_fips']:json.loads(r['payload']) for r in rows}
+    references = {r['county_fips']:json.loads(r['payload']) for r in reference_estimates(target_year)
+                  if r['county_fips'] not in predictions}
     geometry_ids = {f['id'] for f in features}
     prefix = features[0]['id'][:2]
     unplaced = sorted(f for f in predictions if f.startswith(prefix) and f not in geometry_ids)
     result = []
     for feature in features:
-        prediction = predictions.get(feature['id'])
+        prediction = predictions.get(feature['id']) or references.get(feature['id'])
         props = {**feature['properties'],'probability':prediction['probability'] if prediction else None,
                  'is_demo':prediction['is_demo'] if prediction else None,
-                 'model_version':prediction['model_version'] if prediction else None}
+                 'model_version':prediction['model_version'] if prediction else None,
+                 'estimate_type':prediction.get('estimate_type','modelo') if prediction else None}
         result.append({**feature,'properties':props})
     return _json({'type':'FeatureCollection','features':result,'metadata':{
         'source':'U.S. Census Bureau','geometry_year':2025,'target_year':target_year,'active_version':version,
         'source_url':'https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html',
-        'n_with_prediction':sum(f['properties']['probability'] is not None for f in result),
+        'n_with_prediction':sum(f['properties']['estimate_type'] == 'modelo' for f in result),
+        'n_with_reference':sum(f['properties']['estimate_type'] == 'referencia_historica' for f in result),
         'prediction_codes_without_geometry':unplaced}})
 
 

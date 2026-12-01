@@ -21,3 +21,13 @@ def version_policy(version):
 def version_predictions(year):
     version = active_version(year)
     return version, fetch_all('SELECT county_fips,payload FROM predictions WHERE target_year=? AND model_version=?',(year,version))
+
+
+def reference_estimates(year):
+    """Referencias históricas NOAA del año (solo condados sin predicción del modelo)."""
+    from .gap_fill import REFERENCE_VERSION
+    try:
+        return fetch_all('SELECT county_fips,payload FROM historical_reference WHERE target_year=? AND method_version=?',
+                         (year, REFERENCE_VERSION))
+    except Exception:  # base antigua sin la tabla
+        return []

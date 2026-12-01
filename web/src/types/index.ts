@@ -4,7 +4,10 @@ export interface Prediction {
   data_cutoff: string; generated_at: string; model_version: string;
   is_demo: boolean; factors: string[];
   is_experimental?: boolean; event_definition?: string; horizon_years?: number;
-  input_snapshot_at?: string; limitations?: string[];
+  input_snapshot_at?: string | null; limitations?: string[];
+  /** "referencia_historica": frecuencia NOAA para condados que el dataset de entrenamiento no incluía. */
+  estimate_type?: 'modelo' | 'referencia_historica';
+  reference?: { years_with_event: number; years_observed: number; first_year: number; last_year: number; source_version: string; formula: string } | null;
 }
 export interface HistoryEntry { county_fips: string; year: number; event_count: number; is_demo: boolean }
 export interface HistoryPoint {

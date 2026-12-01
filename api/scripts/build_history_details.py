@@ -28,11 +28,32 @@ FEMA_SELECT = ("disasterNumber,declarationType,declarationTitle,incidentType,dec
                "paProgramDeclared,hmProgramDeclared")
 
 
+def reassigner():
+    """Misma reubicación de Alaska y Connecticut que api.scripts.fill_missing_counties."""
+    from api.app import gap_fill as gf
+    from api.scripts.fill_missing_counties import CROSSWALK_PATH, GEO_PATH
+    geo = json.loads(GEO_PATH.read_text(encoding="utf-8"))
+    valid = {f["properties"]["county_fips"] for f in geo["features"]}
+    crosswalk = json.loads(CROSSWALK_PATH.read_text(encoding="utf-8"))["zonas"]
+    locator = gf.CountyLocator(geo["features"])
+
+    def assign(row):
+        state = (row.get("STATE_FIPS") or "").strip().zfill(2)
+        if state in gf.REASSIGNED_STATES:
+            if (row.get("CZ_TYPE") or "").strip().upper() == "M":
+                return []
+            return gf.assign_event(row, locator, crosswalk, valid)[0]
+        fips = oh.county_fips_from_noaa(row)
+        return [fips] if fips else []
+    return assign
+
+
 def build_noaa(detail, payload):
     from api.scripts.fetch_official_history import CACHE
     flood_types = set(payload.get("tipos_evento_noaa") or oh.DEFINITIONS[payload.get("definicion") or "lluvia"])
     files = (payload.get("fuentes") or [{}])[0].get("archivos") or {}
     by_county_year, year_totals = {}, {}
+    assign = reassigner() if payload.get("reasignacion_ak_ct") else None
     for year in sorted(int(y) for y in files):
         path = CACHE / files[str(year)]
         if not path.exists():
@@ -41,7 +62,7 @@ def build_noaa(detail, payload):
                 print(f"  {year}: falta el archivo NOAA en {CACHE} (ejecuta fetch_official_history)")
                 continue
             path = candidates[-1]
-        by_county = oe.extract_noaa_details(gzip.decompress(path.read_bytes()).decode("latin-1"), year, flood_types)
+        by_county = oe.extract_noaa_details(gzip.decompress(path.read_bytes()).decode("latin-1"), year, flood_types, assign)
         for fips, data in by_county.items():
             by_county_year.setdefault(fips, {})[year] = data
         year_totals[year] = sum(len(d["eventos"]) for d in by_county.values())
@@ -75,7 +96,11 @@ def main(argv=None):
     parser.add_argument("--sin-internet", action="store_true", help="Solo NOAA desde los archivos locales")
     parser.add_argument("--solo-fema", action="store_true", help="No rehacer NOAA; solo FEMA (y NFIP si se pide)")
     parser.add_argument("--nfip", action="store_true", help="Añadir reclamaciones NFIP (OpenFEMA, >1 millón de filas)")
+    parser.add_argument("--conservar-fema", action="store_true",
+                        help="Rehacer solo NOAA y conservar el detalle FEMA ya guardado (sin internet)")
     args = parser.parse_args(argv)
+    if args.conservar_fema:
+        args.sin_internet = True
     initialize()
     main_db = connect()
     try:
@@ -90,7 +115,7 @@ def main(argv=None):
         temp = final.with_suffix(".tmp.db")
         if temp.exists():
             temp.unlink()
-        if args.solo_fema and final.exists():
+        if (args.solo_fema or args.conservar_fema) and final.exists():
             shutil.copyfile(final, temp)
         detail = oe.connect_detail(temp, create=True)
         try:

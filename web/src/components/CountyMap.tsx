@@ -5,6 +5,7 @@ import '../map.css';
 import { getMap } from '../services/api';
 import type { MapCollection, MapProperties } from '../services/api';
 import { NationalMap } from './NationalMap';
+import { HatchDefs, hatchBackground, hatchFill } from './ReferenceHatch';
 
 export function probabilityColor(p: number | null): string {
   if (p === null) return '#d4d4d8';
@@ -69,7 +70,8 @@ function CountyDetailMap({ state, year, fips, onSelect, onBackToCountry }: {
         weight: feature?.properties.county_fips === fips ? 3 : 0.8 }),
       onEachFeature: (feature, polygon) => {
         const p = feature.properties as MapProperties;
-        const text = `${p.name} · FIPS ${p.county_fips} · ${p.probability === null ? 'Sin predicción: sin registros NOAA en el año base' : `${(100*p.probability).toFixed(1)} %${p.is_demo ? ' (demo)' : ' experimental'}`}`;
+        const isReference = p.estimate_type === 'referencia_historica' && p.probability !== null;
+        const text = `${p.name} · FIPS ${p.county_fips} · ${p.probability === null ? 'Sin datos suficientes' : isReference ? `${(100*p.probability).toFixed(0)} % referencia histórica NOAA (no es el modelo)` : `${(100*p.probability).toFixed(1)} %${p.is_demo ? ' (demo)' : ' experimental'}`}`;
         const tooltip = document.createElement('span');
         tooltip.textContent = text;
         polygon.bindTooltip(tooltip, { sticky: true });
@@ -77,6 +79,7 @@ function CountyDetailMap({ state, year, fips, onSelect, onBackToCountry }: {
         polygon.on('add', () => {
           const element = (polygon as L.Path).getElement();
           if (!element) return;
+          if (isReference) (element as SVGElement).style.fill = hatchFill(p.probability as number);
           element.setAttribute('tabindex','0'); element.setAttribute('role','button');
           element.setAttribute('aria-label',text);
           element.addEventListener('keydown', event => {
@@ -112,10 +115,13 @@ function CountyDetailMap({ state, year, fips, onSelect, onBackToCountry }: {
     {error && <p role="alert">{error}</p>}
     <div ref={container} className="county-map" aria-label={`Mapa interactivo de condados de ${state}`} />
     <div className="map-legend" aria-label="Leyenda de probabilidad experimental">
-      {[[null,'Sin predicción (sin registros NOAA en el año base)'],[0.1,'0–<25 %'],[0.3,'25–<50 %'],[0.6,'50–<75 %'],[0.9,'75–100 %']].map(([p,label]) => <span key={String(label)}><i style={{background:probabilityColor(p as number | null)}} />{label}</span>)}
+      {[[0.1,'0–<25 %'],[0.3,'25–<50 %'],[0.6,'50–<75 %'],[0.9,'75–100 %']].map(([p,label]) => <span key={String(label)}><i style={{background:probabilityColor(p as number | null)}} />{label}</span>)}
+      <span><i style={{background:hatchBackground(0.6)}} />Rayado: referencia histórica NOAA (no es el modelo)</span>
+      <span><i style={{background:probabilityColor(null)}} />Sin datos suficientes</span>
       <span><i className="selected-swatch" />Selección</span>
     </div>
-    {data && <small>{data.metadata.n_with_prediction} de {data.features.length} áreas con resultado. Los colores no son categorías oficiales de riesgo.</small>}
+    <HatchDefs />
+    {data && <small>{data.metadata.n_with_prediction} de {data.features.length} áreas con resultado del modelo{data.metadata.n_with_reference ? ` y ${data.metadata.n_with_reference} con referencia histórica NOAA (el dataset de entrenamiento no las incluía)` : ''}. Los colores no son categorías oficiales de riesgo.</small>}
     {data && !hasPolygon && <p className="map-warning">El código seleccionado no tiene límites coincidentes en el catálogo de 2025. Su resultado no se asigna a otra área.</p>}
     {!!data?.metadata.prediction_codes_without_geometry.length && <p className="map-warning">{data.metadata.prediction_codes_without_geometry.length} códigos con resultado en este estado no tienen polígono coincidente. Pueden consultarse por código, sin ubicarlos artificialmente.</p>}
     <small className="map-source"><a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html" target="_blank" rel="noreferrer">Límites: U.S. Census Bureau 2025</a></small>

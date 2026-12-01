@@ -39,3 +39,6 @@ footer, .badge, .training code, .map-legend, .map-actions button, .legend li, .c
 .history-chart { padding-bottom: 20px; }
 .history-chart .bar-column small { position: relative; }
 .history-chart .partial-tag { position: absolute; left: 50%; transform: translateX(-50%); top: 100%; white-space: nowrap; }
+
+/* Condados con referencia histórica NOAA (no del modelo): borde rayado para distinguir el aviso */
+.notice.reference-notice { border-left-style: dashed; border-left-width: 5px; }

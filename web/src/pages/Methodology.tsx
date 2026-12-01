@@ -7,6 +7,11 @@ export function Methodology() {
     <p>La cobertura está condicionada a registros NOAA disponibles. Un año ausente no se interpreta como cero eventos. Las probabilidades no tienen calibración adicional y son experimentales, no un pronóstico meteorológico operativo.</p>
     <p>Los reclamos NFIP no equivalen a todos los eventos reales. El historial muestra conteos NOAA, no reclamos ni porcentajes. El modo demostración, si se activa explícitamente, continúa usando ejemplos ficticios.</p>
 
+    <h3>Condados fuera del dataset: referencia histórica NOAA</h3>
+    <p>El dataset de entrenamiento no incluía 278 de los 3,144 condados del mapa (8.8 %), entre ellos todo Alaska y Connecticut. El modelo no los estima. Para no dejarlos en blanco ni pintarlos como “riesgo bajo”, se muestran con una <strong>referencia histórica</strong> calculada con NOAA Storm Events: (años con al menos un evento + 1) / (años observados + 2), con años 2005 al año base. En el mapa van <strong>rayados</strong> y la ficha lo indica.</p>
+    <p>NOAA registra Alaska por zonas de pronóstico y Connecticut con sus 8 condados antiguos, mientras el mapa usa los boroughs y las 9 regiones de planeación del Census 2025. Por eso cada evento de esos dos estados se ubica con sus coordenadas dentro del polígono del Census y, si no trae coordenadas, con una tabla de equivalencias por nombre de zona (<code>ml/config/cruce_zonas_ak_ct.json</code>).</p>
+    <p>Prueba retrospectiva con horizonte de dos años, igual que el modelo: en los 2,866 condados con modelo la referencia logra ROC-AUC 0.717 (2024) y 0.743 (2025); en los 278 condados añadidos, 0.675 y 0.726. En 2025 sobreestimó en esos 278 porque fue un año con pocos eventos allí. Es un punto de comparación simple; no forma parte de las métricas del modelo ni las cambia.</p>
+
     <h3>Métricas y cómo interpretarlas</h3>
     <ul>
       <li><strong>Precisión</strong>: de los condados-año marcados “con evento”, cuántos lo tuvieron. <strong>Recall</strong>: de los que tuvieron evento, cuántos se detectaron. <strong>F1</strong>: media armónica de ambas. Dependen del umbral (0.5), que no está ajustado al costo real de cada error.</li>

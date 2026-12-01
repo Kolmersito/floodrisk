@@ -137,9 +137,17 @@ def _short(text):
     return text if len(text) <= NARRATIVE_MAX else text[:NARRATIVE_MAX].rsplit(" ", 1)[0] + " […]"
 
 
-def extract_noaa_details(text, year, flood_types):
-    """Devuelve {fips: {"eventos": [...], "episodios": {...}, "otros": {tipo: n}}} para un año."""
+def extract_noaa_details(text, year, flood_types, assign=None):
+    """Devuelve {fips: {"eventos": [...], "episodios": {...}, "otros": {tipo: n}}} para un año.
+
+    ``assign(row) -> [fips, ...]`` permite reubicar eventos (Alaska y Connecticut, ver gap_fill);
+    sin él se usa el FIPS de NOAA tal cual (solo CZ_TYPE='C').
+    """
     from .official_history import county_fips_from_noaa
+    if assign is None:
+        def assign(row):
+            fips = county_fips_from_noaa(row)
+            return [fips] if fips else []
     out = defaultdict(lambda: {"eventos": [], "episodios": {}, "otros": Counter()})
     seen = set()
     for row in csv.DictReader(io.StringIO(text)):
@@ -152,25 +160,27 @@ def extract_noaa_details(text, year, flood_types):
                 continue
         except ValueError:
             continue
-        fips = county_fips_from_noaa(row)
-        if fips is None:
+        targets = assign(row)
+        if not targets:
             continue
         event_type = (row.get("EVENT_TYPE") or "").strip()
         if event_type not in flood_types:
-            out[fips]["otros"][event_type] += 1
+            for fips in targets:
+                out[fips]["otros"][event_type] += 1
             continue
         episode_text = (row.get("EPISODE_NARRATIVE") or "").strip()
         event_text = (row.get("EVENT_NARRATIVE") or "").strip()
         episode_id = (row.get("EPISODE_ID") or "").strip() or None
         if episode_id and episode_text:
-            out[fips]["episodios"][episode_id] = _short(episode_text)
+            for fips in targets:
+                out[fips]["episodios"][episode_id] = _short(episode_text)
         cause = (row.get("FLOOD_CAUSE") or "").strip() or None
         # Conservador: las narrativas citan tormentas pasadas ("como Allison en 2001").
         storm = (named_storm(episode_text, event_text)
                  if "tropical" in (cause or "").lower() or event_type == "Storm Surge/Tide"
                  else _storm_name_lead(episode_text))
         storm = storm_label(storm, episode_text, event_text)
-        out[fips]["eventos"].append({
+        event = {
             "event_id": event_id, "episode_id": episode_id, "event_type": event_type,
             "begin_at": parse_noaa_datetime(row.get("BEGIN_DATE_TIME")),
             "end_at": parse_noaa_datetime(row.get("END_DATE_TIME")),
@@ -181,7 +191,9 @@ def extract_noaa_details(text, year, flood_types):
             "flood_cause": cause, "named_storm": storm,
             "place": (row.get("BEGIN_LOCATION") or "").strip().title() or None,
             "narrative": _short(event_text) or None,
-        })
+        }
+        for fips in targets:
+            out[fips]["eventos"].append(dict(event))
     for item in out.values():
         item["eventos"].sort(key=lambda e: (e["begin_at"] or "", e["event_id"]))
         item["otros"] = dict(item["otros"].most_common())
