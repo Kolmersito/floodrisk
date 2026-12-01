@@ -1,7 +1,9 @@
 import os
+import threading
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from .database import ROOT, initialize, fetch_all
 from .routes import counties, history, history_complete, history_year, predictions, geography, training
@@ -10,6 +12,8 @@ from .routes import counties, history, history_complete, history_year, predictio
 @asynccontextmanager
 async def lifespan(app):
     initialize()
+    # Leer los GeoJSON en segundo plano: el servidor responde de inmediato y el mapa ya no espera esa lectura.
+    threading.Thread(target=geography.warm_up, daemon=True).start()
     yield
 
 
@@ -20,6 +24,8 @@ extra_origins = [o.strip() for o in os.environ.get("FLOODRISK_CORS_ORIGINS", "")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", *extra_origins],
                    allow_origin_regex=r"http://(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}):517\d",
                    allow_methods=["GET", "POST"], allow_headers=["*"])
+# Comprimir respuestas: el GeoJSON de estados pasa de ~2.2 MB a ~0.8 MB (clave en el host gratuito y en móvil).
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 
 @app.middleware("http")

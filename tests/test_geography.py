@@ -7,6 +7,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from api.app.database import ROOT, connect
 from api.app.main import app
+from api.app.routes import geography
 from api.app.routes.geography import load_geography
 from api.scripts.import_predictions import import_file
 
@@ -28,6 +29,10 @@ class GeographyTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.env = patch.dict(os.environ,{'FLOODRISK_DB':str(Path(self.temp.name)/'test.db')})
         self.env.start()
+        # Sin precarga en segundo plano y con cachés vacías: cada prueba usa sus propios datos.
+        self.warm = patch('api.app.routes.geography.warm_up')
+        self.warm.start()
+        geography.clear_caches()
         self.client = TestClient(app)
         self.client.__enter__()
         self.features = {'type':'FeatureCollection','features':[
@@ -39,6 +44,8 @@ class GeographyTests(unittest.TestCase):
 
     def tearDown(self):
         self.geo.stop()
+        self.warm.stop()
+        geography.clear_caches()
         self.client.__exit__(None,None,None)
         self.env.stop()
         self.temp.cleanup()

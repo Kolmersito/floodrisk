@@ -28,11 +28,23 @@ export function NationalMap({ selectedState, year, onSelect }: {selectedState: s
   const select = useRef(onSelect); select.current = onSelect;
   const [data,setData] = useState<StateCollection>();
   const [error,setError] = useState('');
+  const [slow,setSlow] = useState(false);
+  const [attempt,setAttempt] = useState(0);
   useEffect(() => {
+    // En el host gratuito el servidor puede tardar en responder: avisar si tarda y reintentar una vez sola.
     let active = true;
-    getStates(year).then(result => { if (active) setData(result); }).catch(() => { if (active) setError('No se pudieron cargar los límites estatales. Comprueba la API.'); });
-    return () => { active = false; };
-  }, [year]);
+    setError(''); setSlow(false);
+    const timer = window.setTimeout(() => { if (active) setSlow(true); }, 8000);
+    const load = (retries: number): Promise<void> => getStates(year)
+      .then(result => { if (active) setData(result); })
+      .catch(() => {
+        if (!active) return;
+        if (retries > 0) return new Promise<void>(done => window.setTimeout(done, 3000)).then(() => active ? load(retries - 1) : undefined);
+        setError('No se pudieron cargar los límites estatales. El servidor puede estar despertando: reintenta en unos segundos.');
+      });
+    load(1).finally(() => window.clearTimeout(timer));
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [year, attempt]);
   useEffect(() => {
     if (!element.current) return;
     const instance = L.map(element.current,{scrollWheelZoom:false}).setView([38,-97],3);
@@ -79,8 +91,8 @@ export function NationalMap({ selectedState, year, onSelect }: {selectedState: s
   },[data,selectedState]);
   return <section className="panel geographic-panel">
     <div className="map-heading"><div><h2>Estados Unidos · Explora por estado</h2><p>Haz clic en un estado para ver sus condados y las predicciones.</p></div><span className="badge">PAÍS → ESTADO → CONDADO</span></div>
-    {!data && !error && <p role="status">Cargando estados…</p>}
-    {error && <p role="alert">{error}</p>}
+    {!data && !error && <p role="status">{slow ? 'Cargando estados… el servidor gratuito tarda un poco al despertar, espera unos segundos.' : 'Cargando estados…'}</p>}
+    {error && <p role="alert">{error} <button type="button" className="retry-button" onClick={() => setAttempt(n => n + 1)}>Reintentar</button></p>}
     {data && year && !data.features.some(f => 'probability_mean' in f.properties) && <p className="notice" role="note">La API en ejecución es anterior a este cambio y no envía los porcentajes por estado. Reiníciala (Ctrl+C y vuelve a lanzar uvicorn) y recarga la página.</p>}
     <div ref={element} className="county-map national-map" aria-label="Mapa de Estados Unidos dividido por estados" />
     <div className="map-legend" aria-label="Leyenda: promedio de probabilidad de los condados">
