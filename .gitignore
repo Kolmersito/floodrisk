@@ -26,3 +26,8 @@ storage/training/
 !storage/historial_detalle.db
 !data/geographic/
 !data/geographic/*
+
+*.pptx
+Guion_*
+*.db-journal
+*.tsbuildinfo
